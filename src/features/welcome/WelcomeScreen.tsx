@@ -1,13 +1,13 @@
-import { StatusBar } from 'expo-status-bar';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, spacing, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { spacing, typography } from '../../shared/theme/tokens';
 
 export function WelcomeScreen() {
+  const { styles } = useStyles();
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.content}>
         <Text accessibilityRole="header" style={styles.title}>
           GlobeGo
@@ -18,7 +18,7 @@ export function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -39,4 +39,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     textAlign: 'center',
   },
-});
+}));

@@ -1,10 +1,12 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import { regions, type RegionFilter } from './countryDiscovery';
 
 export function CountrySearchBar({ search, onChange }: { search: string; onChange: (value: string) => void }) {
+  const { colors, styles } = useStyles();
   return (
     <View style={styles.search}>
       <Feather name="search" size={20} color={colors.primary} />
@@ -28,6 +30,7 @@ export function CountrySearchBar({ search, onChange }: { search: string; onChang
 }
 
 export function CountryRegionFilter({ region, onChange }: { region: RegionFilter; onChange: (value: RegionFilter) => void }) {
+  const { styles } = useStyles();
   return (
     <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={styles.chips}>
       {regions.map((value) => {
@@ -49,7 +52,7 @@ export function CountryRegionFilter({ region, onChange }: { region: RegionFilter
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   search: {
     minHeight: touchTarget,
     flexDirection: 'row',
@@ -78,4 +81,4 @@ const styles = StyleSheet.create({
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { ...typography.label, color: colors.heading },
   selectedText: { color: colors.onPrimary },
-});
+}));

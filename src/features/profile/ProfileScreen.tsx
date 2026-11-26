@@ -2,12 +2,15 @@ import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../../app/store';
-import { colors, radius, spacing, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { radius, spacing, typography } from '../../shared/theme/tokens';
 import { Button, StatusMessage } from '../../shared/ui/controls';
 import { FeaturePage } from '../../shared/ui/FeaturePage';
 import { endSession } from '../auth/sessionActions';
+import { AppearanceSettings } from './AppearanceSettings';
 
 export function ProfileScreen() {
+  const { styles } = useStyles();
   const auth = useAppSelector((state) => state.auth);
   const dispatch = useAppDispatch();
   const pending = useRef(false);
@@ -40,14 +43,15 @@ export function ProfileScreen() {
         <Text style={styles.label}>Email address</Text>
         <Text style={styles.value}>{user.email}</Text>
       </View>
+      <AppearanceSettings />
       {error && <StatusMessage error text="GlobeGo could not clear your secure session. Please try again." />}
       <Button kind="secondary" icon="log-out" label={busy ? 'Signing out…' : 'Sign out'} busy={busy} onPress={logout} />
     </FeaturePage>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   panel: { backgroundColor: colors.surface, borderRadius: radius.panel, padding: spacing.large, gap: spacing.small },
   label: { ...typography.label, color: colors.heading },
   value: { ...typography.copy, color: colors.text },
-});
+}));

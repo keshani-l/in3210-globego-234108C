@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useEffect } from 'react';
 import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -12,7 +12,8 @@ import { CountryDetailsScreen } from '../../features/countries/CountryDetailsScr
 import { HomeScreen } from '../../features/countries/HomeScreen';
 import { FavouritesScreen } from '../../features/favourites/FavouritesScreen';
 import { ProfileScreen } from '../../features/profile/ProfileScreen';
-import { colors, spacing, touchTarget, typography } from '../../shared/theme/tokens';
+import { createThemedStyles, useAppTheme } from '../../shared/theme/ThemeProvider';
+import { spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import type { FeatherName } from '../../shared/ui/controls';
 import { useAppDispatch, useAppSelector } from '../store';
 import type { AppTabs, AuthRoutes, HomeRoutes } from './routes';
@@ -20,18 +21,6 @@ import type { AppTabs, AuthRoutes, HomeRoutes } from './routes';
 const Auth = createNativeStackNavigator<AuthRoutes>();
 const Home = createNativeStackNavigator<HomeRoutes>();
 const Tabs = createBottomTabNavigator<AppTabs>();
-
-const theme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    primary: colors.primary,
-    background: colors.background,
-    card: colors.surface,
-    text: colors.heading,
-    border: colors.border,
-  },
-};
 
 const tabs: Record<keyof AppTabs, { label: string; icon: FeatherName }> = {
   Explore: { label: 'Home', icon: 'compass' },
@@ -62,6 +51,7 @@ function AuthNavigator() {
 }
 
 function HomeNavigator() {
+  const { colors, styles } = useStyles();
   return (
     <Home.Navigator>
       <Home.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
@@ -83,6 +73,7 @@ function HomeNavigator() {
 }
 
 function SignedInTabs() {
+  const { colors } = useAppTheme();
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
@@ -103,6 +94,21 @@ function SignedInTabs() {
 }
 
 export function RootNavigator() {
+  const { colors, styles } = useStyles();
+  const { mode } = useAppTheme();
+  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+  const theme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.heading,
+      border: colors.softBorder,
+      notification: colors.danger,
+    },
+  };
   const dispatch = useAppDispatch();
   const auth = useAppSelector((state) => state.auth);
   const expiresAt = auth.status === 'signedIn' ? auth.expiresAt : null;
@@ -142,8 +148,8 @@ export function RootNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   loading: { flex: 1, gap: spacing.small, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   loadingText: { ...typography.copy, color: colors.text },
   back: { minHeight: touchTarget, minWidth: touchTarget, alignItems: 'center', justifyContent: 'center' },
-});
+}));

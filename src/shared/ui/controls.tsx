@@ -2,7 +2,8 @@ import Feather from '@expo/vector-icons/Feather';
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, touchTarget, typography } from '../theme/tokens';
+import { createThemedStyles } from '../theme/ThemeProvider';
+import { radius, spacing, touchTarget, typography } from '../theme/tokens';
 
 export type FeatherName = ComponentProps<typeof Feather>['name'];
 
@@ -16,6 +17,7 @@ type ButtonProps = {
 };
 
 export function Button({ label, onPress, icon, busy = false, disabled = false, kind = 'primary' }: ButtonProps) {
+  const { colors, styles } = useStyles();
   const primary = kind === 'primary';
   const foreground = primary ? colors.onPrimary : colors.primary;
   return (
@@ -37,6 +39,7 @@ export function Button({ label, onPress, icon, busy = false, disabled = false, k
 }
 
 export function StatusMessage({ text, error = false, icon }: { text: string; error?: boolean; icon?: FeatherName }) {
+  const { colors, styles } = useStyles();
   const foreground = error ? colors.danger : colors.heading;
   return (
     <View
@@ -50,7 +53,7 @@ export function StatusMessage({ text, error = false, icon }: { text: string; err
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   button: {
     minHeight: touchTarget,
     borderRadius: radius.control,
@@ -67,4 +70,4 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   notice: { flexDirection: 'row', gap: spacing.small, padding: spacing.medium, borderRadius: radius.control },
   noticeText: { ...typography.caption, flex: 1 },
-});
+}));

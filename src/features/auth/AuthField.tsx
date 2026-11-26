@@ -2,7 +2,8 @@ import Feather from '@expo/vector-icons/Feather';
 import { useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { colors, radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import type { FeatherName } from '../../shared/ui/controls';
 
 type Props = ComponentProps<typeof TextInput> & {
@@ -13,6 +14,7 @@ type Props = ComponentProps<typeof TextInput> & {
 };
 
 export function AuthField({ label, icon, error, password, ...input }: Props) {
+  const { colors, styles } = useStyles();
   const [visible, setVisible] = useState(false);
   const [focused, setFocused] = useState(false);
   return (
@@ -44,7 +46,7 @@ export function AuthField({ label, icon, error, password, ...input }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   field: { gap: spacing.tiny },
   label: { ...typography.label, color: colors.heading },
   control: {
@@ -63,4 +65,4 @@ const styles = StyleSheet.create({
   input: { flex: 1, minWidth: 0, minHeight: touchTarget, paddingRight: spacing.small, color: colors.heading, fontSize: 16 },
   toggle: { width: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
   error: { ...typography.caption, color: colors.danger },
-});
+}));

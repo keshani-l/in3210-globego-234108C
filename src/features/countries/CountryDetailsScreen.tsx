@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { HomeRoutes } from '../../app/navigation/routes';
 import { useAppDispatch, useAppSelector } from '../../app/store';
-import { cardShadow, colors, pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { cardShadow, pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
 import { Button, StatusMessage, type FeatherName } from '../../shared/ui/controls';
 import { FavouriteStorageNotice } from '../favourites/FavouriteStorageNotice';
 import { captureFavouriteDetails, toggleFavourite, type FavouriteCountry } from '../favourites/favouritesSlice';
@@ -17,6 +18,7 @@ import { OfflineCountryStatus } from './OfflineCountryStatus';
 import { useOfflineCountryDetails } from './useOfflineCountries';
 
 function CountryInfoCard({ title, icon, children }: PropsWithChildren<{ title: string; icon: FeatherName }>) {
+  const { colors, styles } = useStyles();
   return (
     <View style={styles.card}>
       <View style={styles.cardTitle}>
@@ -29,6 +31,7 @@ function CountryInfoCard({ title, icon, children }: PropsWithChildren<{ title: s
 }
 
 function InfoRow({ label, value }: { label: string; value?: string }) {
+  const { styles } = useStyles();
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
@@ -38,6 +41,7 @@ function InfoRow({ label, value }: { label: string; value?: string }) {
 }
 
 export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoutes, 'CountryDetails'>) {
+  const { styles } = useStyles();
   const { countryId } = route.params;
   const { country: snapshot, fullDetails, hasFullDetails, saved, updatedAt, status, pauseRequests, ready, isError, notFound, refresh } =
     useOfflineCountryDetails(countryId);
@@ -87,6 +91,7 @@ export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoute
 }
 
 function DetailsContent({ country }: { country: FavouriteCountry }) {
+  const { styles } = useStyles();
   return (
     <>
     <View style={styles.hero}>
@@ -118,13 +123,13 @@ function DetailsContent({ country }: { country: FavouriteCountry }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { width: '100%', maxWidth: pageMaxWidth, alignSelf: 'center', padding: spacing.medium, gap: spacing.medium },
   hero: { backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.medium, gap: spacing.medium },
   flag: { width: '100%', aspectRatio: 2, maxHeight: 240 },
   heroCopy: { gap: spacing.tiny, paddingHorizontal: spacing.small, paddingBottom: spacing.small },
-  title: { ...typography.heading, color: colors.onPrimary },
+  title: { ...typography.heading, color: colors.heroTitle },
   official: { ...typography.copy, color: colors.heroText },
   card: {
     ...cardShadow,
@@ -140,4 +145,4 @@ const styles = StyleSheet.create({
   row: { gap: spacing.tiny, borderTopColor: colors.softBorder, borderTopWidth: 1, paddingTop: spacing.small },
   label: { ...typography.label, color: colors.heading },
   value: { ...typography.copy, color: colors.text },
-});
+}));

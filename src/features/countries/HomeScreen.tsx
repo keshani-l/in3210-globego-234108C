@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { HomeRoutes } from '../../app/navigation/routes';
 import { useAppSelector } from '../../app/store';
-import { colors, pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
 import { Button, StatusMessage } from '../../shared/ui/controls';
 import { FavouriteHeart } from '../favourites/FavouriteHeart';
 import { FavouriteStorageNotice } from '../favourites/FavouriteStorageNotice';
@@ -18,6 +19,7 @@ import { OfflineCountryStatus } from './OfflineCountryStatus';
 import { useOfflineCountryList } from './useOfflineCountries';
 
 export function HomeScreen({ navigation }: NativeStackScreenProps<HomeRoutes, 'Home'>) {
+  const { colors, styles } = useStyles();
   const auth = useAppSelector((state) => state.auth);
   const [search, setSearch] = useState('');
   const [region, setRegion] = useState<RegionFilter>('All');
@@ -102,21 +104,22 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<HomeRoutes, 'H
 }
 
 function CountryGap() {
+  const { styles } = useStyles();
   return <View style={styles.gap} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   list: { flex: 1 },
   content: { width: '100%', maxWidth: pageMaxWidth, alignSelf: 'center', padding: spacing.medium },
   header: { gap: spacing.medium, paddingBottom: spacing.medium },
   hero: { backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.large, gap: spacing.tiny },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, marginBottom: spacing.medium },
-  brandName: { ...typography.section, color: colors.onPrimary },
+  brandName: { ...typography.section, color: colors.heroTitle },
   greeting: { ...typography.label, color: colors.heroText },
-  title: { ...typography.heading, color: colors.onPrimary },
+  title: { ...typography.heading, color: colors.heroTitle },
   heroCopy: { ...typography.copy, color: colors.heroText },
   results: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.small },
   count: { ...typography.section, color: colors.heading },
   gap: { height: spacing.small },
-});
+}));

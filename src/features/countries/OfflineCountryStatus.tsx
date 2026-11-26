@@ -1,12 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ConnectionStatus } from '../../app/connectivity';
-import { colors, spacing, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { spacing, typography } from '../../shared/theme/tokens';
 import { StatusMessage } from '../../shared/ui/controls';
 
 export function OfflineCountryStatus({ status, hasData, updatedAt }: {
   status: ConnectionStatus; hasData: boolean; updatedAt?: number;
 }) {
+  const { styles } = useStyles();
   if (status !== 'offline' && updatedAt === undefined) return null;
 
   return (
@@ -22,7 +24,7 @@ export function OfflineCountryStatus({ status, hasData, updatedAt }: {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   status: { gap: spacing.small },
   timestamp: { ...typography.caption, color: colors.muted },
-});
+}));

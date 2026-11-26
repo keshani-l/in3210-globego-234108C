@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AppTabs } from '../../app/navigation/routes';
 import { useAppSelector } from '../../app/store';
-import { colors, pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
 import { CountryCard } from '../countries/CountryCard';
 import { CountryLoading, CountryMessage } from '../countries/CountryState';
 import { OfflineCountryStatus } from '../countries/OfflineCountryStatus';
@@ -14,6 +15,7 @@ import { FavouriteStorageNotice } from './FavouriteStorageNotice';
 import { selectFavouriteCount, selectSavedCountries } from './favouritesSlice';
 
 export function FavouritesScreen({ navigation }: BottomTabScreenProps<AppTabs, 'Favourites'>) {
+  const { colors, styles } = useStyles();
   const countries = useAppSelector(selectSavedCountries);
   const count = useAppSelector(selectFavouriteCount);
   const status = useAppSelector((state) => state.favourites.status);
@@ -68,16 +70,17 @@ export function FavouritesScreen({ navigation }: BottomTabScreenProps<AppTabs, '
 }
 
 function WishlistGap() {
+  const { styles } = useStyles();
   return <View style={styles.gap} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { width: '100%', maxWidth: pageMaxWidth, alignSelf: 'center', padding: spacing.medium },
   header: { gap: spacing.medium, paddingBottom: spacing.medium },
   hero: { backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.large, gap: spacing.small },
-  title: { ...typography.heading, color: colors.onPrimary },
+  title: { ...typography.heading, color: colors.heroTitle },
   subtitle: { ...typography.copy, color: colors.heroText },
   count: { ...typography.section, color: colors.heading },
   gap: { height: spacing.small },
-});
+}));

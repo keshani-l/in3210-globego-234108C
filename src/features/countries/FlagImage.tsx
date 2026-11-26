@@ -2,9 +2,11 @@ import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { radius } from '../../shared/theme/tokens';
 
 export function FlagImage({ name, uri, style }: { name: string; uri?: string; style?: StyleProp<ViewStyle> }) {
+  const { colors, styles } = useStyles();
   const [failedUri, setFailedUri] = useState<string>();
   const showImage = uri && uri !== failedUri;
 
@@ -24,7 +26,7 @@ export function FlagImage({ name, uri, style }: { name: string; uri?: string; st
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   frame: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -33,4 +35,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   image: { width: '100%', height: '100%' },
-});
+}));

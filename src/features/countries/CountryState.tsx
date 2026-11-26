@@ -1,10 +1,12 @@
 import Feather from '@expo/vector-icons/Feather';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { radius, spacing, typography } from '../../shared/theme/tokens';
 import { Button, type FeatherName } from '../../shared/ui/controls';
 
 export function CountryLoading({ label }: { label: string }) {
+  const { colors, styles } = useStyles();
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={label} style={styles.panel}>
       <ActivityIndicator size="large" color={colors.primary} />
@@ -22,6 +24,7 @@ type MessageProps = {
 };
 
 export function CountryMessage({ title, description, icon, action, error }: MessageProps) {
+  const { colors, styles } = useStyles();
   return (
     <View style={styles.panel}>
       <Feather name={icon} size={26} color={error ? colors.danger : colors.primary} />
@@ -32,7 +35,7 @@ export function CountryMessage({ title, description, icon, action, error }: Mess
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   panel: {
     alignItems: 'center',
     backgroundColor: colors.surface,
@@ -44,4 +47,4 @@ const styles = StyleSheet.create({
   },
   title: { ...typography.section, color: colors.heading, textAlign: 'center' },
   description: { ...typography.copy, color: colors.text, textAlign: 'center' },
-});
+}));

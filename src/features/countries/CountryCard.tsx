@@ -2,12 +2,14 @@ import Feather from '@expo/vector-icons/Feather';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { cardShadow, colors, radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { cardShadow, radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import type { CountrySummary } from './countryData';
 import { formatCountryNumber } from './countryDiscovery';
 import { FlagImage } from './FlagImage';
 
 export function CountryCard({ country, onPress, action }: { country: CountrySummary; onPress: () => void; action?: ReactNode }) {
+  const { colors, styles } = useStyles();
   const capital = country.capitals.join(', ') || 'Capital unavailable';
 
   return (
@@ -34,7 +36,7 @@ export function CountryCard({ country, onPress, action }: { country: CountrySumm
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   card: {
     ...cardShadow,
     flexDirection: 'row',
@@ -55,4 +57,4 @@ const styles = StyleSheet.create({
   title: { ...typography.label, color: colors.heading },
   caption: { ...typography.caption, color: colors.text },
   meta: { ...typography.caption, color: colors.muted },
-});
+}));

@@ -2,10 +2,12 @@ import Feather from '@expo/vector-icons/Feather';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../../app/store';
-import { colors, radius, touchTarget } from '../../shared/theme/tokens';
+import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { radius, touchTarget } from '../../shared/theme/tokens';
 import { selectIsFavourite, toggleFavourite, type FavouriteCountry } from './favouritesSlice';
 
 export function FavouriteHeart({ country }: { country: FavouriteCountry }) {
+  const { colors, styles } = useStyles();
   const dispatch = useAppDispatch();
   const saved = useAppSelector((state) => selectIsFavourite(state, country.id));
   const ready = useAppSelector((state) => state.favourites.status === 'ready');
@@ -24,7 +26,7 @@ export function FavouriteHeart({ country }: { country: FavouriteCountry }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   heart: {
     minWidth: touchTarget,
     minHeight: touchTarget,
@@ -38,4 +40,4 @@ const styles = StyleSheet.create({
   saved: { backgroundColor: colors.primary, borderColor: colors.primary },
   pressed: { backgroundColor: colors.deepTeal },
   disabled: { opacity: 0.45 },
-});
+}));

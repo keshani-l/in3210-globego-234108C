@@ -3,12 +3,14 @@ import type { PropsWithChildren } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { colors, radius, spacing, typography } from '../theme/tokens';
+import { createThemedStyles } from '../theme/ThemeProvider';
+import { radius, spacing, typography } from '../theme/tokens';
 import type { FeatherName } from './controls';
 
 type Props = PropsWithChildren<{ icon: FeatherName; title: string; description: string; belowHeader?: boolean }>;
 
 export function FeaturePage({ icon, title, description, belowHeader, children }: Props) {
+  const { colors, styles } = useStyles();
   return (
     <SafeAreaView edges={belowHeader ? ['left', 'right'] : ['top', 'left', 'right']} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -25,7 +27,7 @@ export function FeaturePage({ icon, title, description, belowHeader, children }:
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: spacing.large },
   content: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: spacing.medium },
@@ -41,4 +43,4 @@ const styles = StyleSheet.create({
   },
   heading: { ...typography.heading, color: colors.heading },
   description: { ...typography.copy, color: colors.text },
-});
+}));
