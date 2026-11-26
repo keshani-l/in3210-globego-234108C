@@ -61,7 +61,7 @@ export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoute
           <StatusMessage text="Couldn’t refresh country details. Showing saved information." error />
         )}
         {snapshot ? (
-          <>
+          <DetailsContent country={snapshot}>
             {!hasFullDetails && <StatusMessage text="Only a country summary is available. Missing details are marked as unavailable." />}
             <Button
               label={favouritesStatus === 'loading' ? 'Restoring favourites…' : saved ? 'Remove from Favourites' : 'Add to Favourites'}
@@ -72,8 +72,7 @@ export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoute
               onPress={() => dispatch(toggleFavourite(snapshot))}
             />
             {(isError || notFound) && refresh && <Button kind="secondary" label="Retry" onPress={refresh} />}
-            <DetailsContent country={snapshot} />
-          </>
+          </DetailsContent>
         ) : notFound ? (
           <CountryMessage icon="map-pin" title="Country not found" description="Go back to Home to choose another country." />
         ) : !ready ? (
@@ -90,35 +89,36 @@ export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoute
   );
 }
 
-function DetailsContent({ country }: { country: FavouriteCountry }) {
+function DetailsContent({ country, children }: PropsWithChildren<{ country: FavouriteCountry }>) {
   const { styles } = useStyles();
   return (
     <>
-    <View style={styles.hero}>
-      <FlagImage name={country.name} uri={country.flagUrl} style={styles.flag} />
-      <View style={styles.heroCopy}>
-        <Text accessibilityRole="header" style={styles.title}>{country.name}</Text>
-        {country.officialName && <Text style={styles.official}>{country.officialName}</Text>}
+      <View style={styles.hero}>
+        <FlagImage name={country.name} uri={country.flagUrl} style={styles.flag} />
+        <View style={styles.heroCopy}>
+          <Text accessibilityRole="header" style={styles.title}>{country.name}</Text>
+          {country.officialName && country.officialName !== country.name && <Text style={styles.official}>{country.officialName}</Text>}
+        </View>
       </View>
-    </View>
-    <CountryInfoCard title="At a glance" icon="globe">
-      <InfoRow label="Country code" value={country.id} />
-      <InfoRow label={country.capitals.length > 1 ? 'Capital cities' : 'Capital city'} value={country.capitals.join(', ')} />
-      <InfoRow label="Region" value={country.region} />
-      <InfoRow label="Subregion" value={country.subregion} />
-      <InfoRow label="Independent" value={country.independent === undefined ? undefined : country.independent ? 'Yes' : 'No'} />
-    </CountryInfoCard>
-    <CountryInfoCard title="Population and area" icon="bar-chart-2">
-      <InfoRow label="Population" value={formatCountryNumber(country.population)} />
-      <InfoRow label="Area" value={country.area === undefined ? undefined : `${formatCountryNumber(country.area)} km²`} />
-    </CountryInfoCard>
-    <CountryInfoCard title="Travel information" icon="briefcase">
-      <InfoRow label="Languages" value={country.languages?.join(', ')} />
-      <InfoRow label="Currencies" value={country.currencies?.map(({ code, name, symbol }) =>
-        [name, code, symbol ? `(${symbol})` : undefined].filter(Boolean).join(' '),
-      ).join(', ')} />
-      <InfoRow label="Time zones" value={country.timeZones?.join(', ')} />
-    </CountryInfoCard>
+      {children}
+      <CountryInfoCard title="At a glance" icon="globe">
+        <InfoRow label="Country code" value={country.id} />
+        <InfoRow label={country.capitals.length > 1 ? 'Capital cities' : 'Capital city'} value={country.capitals.join(', ')} />
+        <InfoRow label="Region" value={country.region} />
+        <InfoRow label="Subregion" value={country.subregion} />
+        <InfoRow label="Independent" value={country.independent === undefined ? undefined : country.independent ? 'Yes' : 'No'} />
+      </CountryInfoCard>
+      <CountryInfoCard title="Population and area" icon="bar-chart-2">
+        <InfoRow label="Population" value={formatCountryNumber(country.population)} />
+        <InfoRow label="Area" value={country.area === undefined ? undefined : `${formatCountryNumber(country.area)} km²`} />
+      </CountryInfoCard>
+      <CountryInfoCard title="Travel information" icon="briefcase">
+        <InfoRow label="Languages" value={country.languages?.join(', ')} />
+        <InfoRow label="Currencies" value={country.currencies?.map(({ code, name, symbol }) =>
+          [name, code, symbol ? `(${symbol})` : undefined].filter(Boolean).join(' '),
+        ).join(', ')} />
+        <InfoRow label="Time zones" value={country.timeZones?.join(', ')} />
+      </CountryInfoCard>
     </>
   );
 }
@@ -127,7 +127,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { width: '100%', maxWidth: pageMaxWidth, alignSelf: 'center', padding: spacing.medium, gap: spacing.medium },
   hero: { backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.medium, gap: spacing.medium },
-  flag: { width: '100%', aspectRatio: 2, maxHeight: 240 },
+  flag: { width: '100%', aspectRatio: 2, maxHeight: 240, alignSelf: 'center' },
   heroCopy: { gap: spacing.tiny, paddingHorizontal: spacing.small, paddingBottom: spacing.small },
   title: { ...typography.heading, color: colors.heroTitle },
   official: { ...typography.copy, color: colors.heroText },

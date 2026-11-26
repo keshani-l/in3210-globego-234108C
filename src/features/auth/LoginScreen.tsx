@@ -10,7 +10,9 @@ import { loginSchema, type LoginFields } from './validation';
 
 const initial: LoginFields = { username: '', password: '' };
 
-export function LoginScreen({ openRegistration, registered }: { openRegistration: () => void; registered?: boolean }) {
+export function LoginScreen({ openRegistration, openWelcome, registered }: {
+  openRegistration: () => void; openWelcome: () => void; registered?: boolean;
+}) {
   const [login] = authApi.useLoginMutation();
   const form = useAuthForm(initial, loginSchema, 'login', (fields) => login(prepareLogin(fields)).unwrap());
   const auth = useAppSelector((state) => state.auth);
@@ -25,6 +27,7 @@ export function LoginScreen({ openRegistration, registered }: { openRegistration
       <Button label={form.busy ? 'Signing in…' : 'Sign in'} icon="arrow-right" busy={form.busy} onPress={form.send} />
       {!form.busy && <Button label="Try demo registration" kind="secondary" onPress={openRegistration} />}
       {Platform.OS === 'web' && <StatusMessage text="Your browser session ends when you refresh or close this page." />}
+      {!form.busy && <Button label="About GlobeGo" icon="compass" kind="quiet" onPress={openWelcome} />}
     </AuthLayout>
   );
 }

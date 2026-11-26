@@ -1,6 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type AuthRoutes = {
+  Welcome: undefined;
   Login: { registered?: boolean } | undefined;
   Register: undefined;
 };

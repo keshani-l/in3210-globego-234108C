@@ -1,4 +1,3 @@
-import Feather from '@expo/vector-icons/Feather';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
@@ -8,6 +7,7 @@ import type { HomeRoutes } from '../../app/navigation/routes';
 import { useAppSelector } from '../../app/store';
 import { createThemedStyles } from '../../shared/theme/ThemeProvider';
 import { pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
+import { BrandMark } from '../../shared/ui/BrandMark';
 import { Button, StatusMessage } from '../../shared/ui/controls';
 import { FavouriteHeart } from '../favourites/FavouriteHeart';
 import { FavouriteStorageNotice } from '../favourites/FavouriteStorageNotice';
@@ -19,7 +19,7 @@ import { OfflineCountryStatus } from './OfflineCountryStatus';
 import { useOfflineCountryList } from './useOfflineCountries';
 
 export function HomeScreen({ navigation }: NativeStackScreenProps<HomeRoutes, 'Home'>) {
-  const { colors, styles } = useStyles();
+  const { styles } = useStyles();
   const auth = useAppSelector((state) => state.auth);
   const [search, setSearch] = useState('');
   const [region, setRegion] = useState<RegionFilter>('All');
@@ -57,12 +57,12 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<HomeRoutes, 'H
           <View style={styles.header}>
             <View style={styles.hero}>
               <View style={styles.brand}>
-                <Feather name="compass" size={22} color={colors.heroText} />
+                <BrandMark compact />
                 <Text style={styles.brandName}>GlobeGo</Text>
               </View>
               <Text style={styles.greeting}>Hello, {auth.user.firstName}</Text>
               <Text accessibilityRole="header" style={styles.title}>Explore the World</Text>
-              <Text style={styles.heroCopy}>Pick a region or search for a capital to discover your next destination.</Text>
+              <Text style={styles.heroCopy}>Find your next destination by country, capital, or region.</Text>
             </View>
             <OfflineCountryStatus status={status} hasData={data !== undefined} updatedAt={updatedAt} />
             <CountrySearchBar search={search} onChange={setSearch} />
@@ -113,12 +113,12 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   list: { flex: 1 },
   content: { width: '100%', maxWidth: pageMaxWidth, alignSelf: 'center', padding: spacing.medium },
   header: { gap: spacing.medium, paddingBottom: spacing.medium },
-  hero: { backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.large, gap: spacing.tiny },
+  hero: { backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.large, gap: spacing.small },
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, marginBottom: spacing.medium },
   brandName: { ...typography.section, color: colors.heroTitle },
   greeting: { ...typography.label, color: colors.heroText },
   title: { ...typography.heading, color: colors.heroTitle },
-  heroCopy: { ...typography.copy, color: colors.heroText },
+  heroCopy: { ...typography.copy, color: colors.heroText, maxWidth: 420 },
   results: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.small },
   count: { ...typography.section, color: colors.heading },
   gap: { height: spacing.small },

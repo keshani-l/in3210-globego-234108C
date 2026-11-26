@@ -1,3 +1,4 @@
+import Feather from '@expo/vector-icons/Feather';
 import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -10,7 +11,7 @@ import { endSession } from '../auth/sessionActions';
 import { AppearanceSettings } from './AppearanceSettings';
 
 export function ProfileScreen() {
-  const { styles } = useStyles();
+  const { colors, styles } = useStyles();
   const auth = useAppSelector((state) => state.auth);
   const dispatch = useAppDispatch();
   const pending = useRef(false);
@@ -38,10 +39,21 @@ export function ProfileScreen() {
   return (
     <FeaturePage icon="user" title="Profile" description={`${user.firstName} ${user.lastName}`}>
       <View style={styles.panel}>
-        <Text style={styles.label}>Username</Text>
-        <Text style={styles.value}>{user.username}</Text>
-        <Text style={styles.label}>Email address</Text>
-        <Text style={styles.value}>{user.email}</Text>
+        <Text accessibilityRole="header" style={styles.title}>Account</Text>
+        <View style={styles.row}>
+          <Feather name="user" color={colors.primary} size={18} aria-hidden />
+          <View style={styles.field}>
+            <Text style={styles.label}>Username</Text>
+            <Text style={styles.value}>{user.username}</Text>
+          </View>
+        </View>
+        <View style={styles.row}>
+          <Feather name="mail" color={colors.primary} size={18} aria-hidden />
+          <View style={styles.field}>
+            <Text style={styles.label}>Email address</Text>
+            <Text style={styles.value}>{user.email}</Text>
+          </View>
+        </View>
       </View>
       <AppearanceSettings />
       {error && <StatusMessage error text="GlobeGo could not clear your secure session. Please try again." />}
@@ -51,7 +63,10 @@ export function ProfileScreen() {
 }
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
-  panel: { backgroundColor: colors.surface, borderRadius: radius.panel, padding: spacing.large, gap: spacing.small },
+  panel: { backgroundColor: colors.surface, borderRadius: radius.panel, borderWidth: 1, borderColor: colors.softBorder, padding: spacing.large, gap: spacing.medium },
+  title: { ...typography.section, color: colors.heading },
+  row: { flexDirection: 'row', gap: spacing.medium, alignItems: 'flex-start', borderTopWidth: 1, borderTopColor: colors.softBorder, paddingTop: spacing.small },
+  field: { flex: 1, minWidth: 0 },
   label: { ...typography.label, color: colors.heading },
   value: { ...typography.copy, color: colors.text },
 }));

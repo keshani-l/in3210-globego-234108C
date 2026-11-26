@@ -31,7 +31,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: spacing.large },
   content: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: spacing.medium },
-  panel: { borderRadius: radius.panel, backgroundColor: colors.surface, padding: spacing.large, gap: spacing.small },
+  panel: { borderRadius: radius.panel, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.softBorder, padding: spacing.large, gap: spacing.small },
   icon: {
     width: 52,
     height: 52,

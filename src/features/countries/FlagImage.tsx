@@ -31,6 +31,8 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.tint,
+    borderWidth: 1,
+    borderColor: colors.softBorder,
     borderRadius: radius.control,
     overflow: 'hidden',
   },

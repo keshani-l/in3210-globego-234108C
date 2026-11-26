@@ -13,7 +13,7 @@ type ButtonProps = {
   icon?: FeatherName;
   busy?: boolean;
   disabled?: boolean;
-  kind?: 'primary' | 'secondary';
+  kind?: 'primary' | 'secondary' | 'quiet';
 };
 
 export function Button({ label, onPress, icon, busy = false, disabled = false, kind = 'primary' }: ButtonProps) {
@@ -28,7 +28,7 @@ export function Button({ label, onPress, icon, busy = false, disabled = false, k
       disabled={busy || disabled}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.button, primary ? styles.primary : styles.secondary, pressed && styles.pressed,
+        styles.button, kind === 'quiet' ? styles.quiet : primary ? styles.primary : styles.secondary, pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
@@ -66,8 +66,9 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+  quiet: { backgroundColor: colors.tint },
   pressed: { opacity: 0.78 },
   disabled: { opacity: 0.5 },
-  notice: { flexDirection: 'row', gap: spacing.small, padding: spacing.medium, borderRadius: radius.control },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.small, padding: spacing.medium, borderRadius: radius.control },
   noticeText: { ...typography.caption, flex: 1 },
 }));

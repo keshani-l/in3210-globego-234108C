@@ -12,6 +12,7 @@ import { CountryDetailsScreen } from '../../features/countries/CountryDetailsScr
 import { HomeScreen } from '../../features/countries/HomeScreen';
 import { FavouritesScreen } from '../../features/favourites/FavouritesScreen';
 import { ProfileScreen } from '../../features/profile/ProfileScreen';
+import { WelcomeScreen } from '../../features/welcome/WelcomeScreen';
 import { createThemedStyles, useAppTheme } from '../../shared/theme/ThemeProvider';
 import { spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import type { FeatherName } from '../../shared/ui/controls';
@@ -30,11 +31,18 @@ const tabs: Record<keyof AppTabs, { label: string; icon: FeatherName }> = {
 
 function AuthNavigator() {
   return (
-    <Auth.Navigator screenOptions={{ headerShown: false }}>
+    <Auth.Navigator initialRouteName="Login" screenOptions={{ headerShown: false }}>
       <Auth.Screen name="Login">
         {({ navigation, route }) => (
-          <LoginScreen registered={route.params?.registered} openRegistration={() => navigation.navigate('Register')} />
+          <LoginScreen
+            registered={route.params?.registered}
+            openRegistration={() => navigation.navigate('Register')}
+            openWelcome={() => navigation.navigate('Welcome')}
+          />
         )}
+      </Auth.Screen>
+      <Auth.Screen name="Welcome">
+        {({ navigation }) => <WelcomeScreen onContinue={() => navigation.goBack()} />}
       </Auth.Screen>
       <Auth.Screen name="Register" options={{ gestureEnabled: false }}>
         {({ navigation }) => (

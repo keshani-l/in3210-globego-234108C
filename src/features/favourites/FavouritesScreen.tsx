@@ -48,9 +48,11 @@ export function FavouritesScreen({ navigation }: BottomTabScreenProps<AppTabs, '
             <OfflineCountryStatus status={connection} hasData={count > 0} />
             <FavouriteStorageNotice />
             {status === 'ready' && (
-              <Text accessibilityLiveRegion="polite" style={styles.count}>
-                {count} saved {count === 1 ? 'country' : 'countries'}
-              </Text>
+              <View style={styles.countBadge}>
+                <Text accessibilityLiveRegion="polite" style={styles.count}>
+                  {count} saved {count === 1 ? 'country' : 'countries'}
+                </Text>
+              </View>
             )}
           </View>
         )}
@@ -81,6 +83,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   hero: { backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.large, gap: spacing.small },
   title: { ...typography.heading, color: colors.heroTitle },
   subtitle: { ...typography.copy, color: colors.heroText },
-  count: { ...typography.section, color: colors.heading },
+  countBadge: { alignSelf: 'flex-start', paddingHorizontal: spacing.medium, paddingVertical: spacing.small, backgroundColor: colors.tint, borderRadius: radius.control },
+  count: { ...typography.label, color: colors.heading },
   gap: { height: spacing.small },
 }));

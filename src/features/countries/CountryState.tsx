@@ -27,7 +27,9 @@ export function CountryMessage({ title, description, icon, action, error }: Mess
   const { colors, styles } = useStyles();
   return (
     <View style={styles.panel}>
-      <Feather name={icon} size={26} color={error ? colors.danger : colors.primary} />
+      <View aria-hidden style={[styles.icon, error && styles.errorIcon]}>
+        <Feather name={icon} size={24} color={error ? colors.danger : colors.primary} />
+      </View>
       <Text accessibilityRole={error ? 'alert' : 'header'} style={styles.title}>{title}</Text>
       <Text style={styles.description}>{description}</Text>
       {action && <Button kind="secondary" label={action.label} onPress={action.onPress} />}
@@ -45,6 +47,8 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     gap: spacing.small,
     padding: spacing.large,
   },
+  icon: { width: 48, height: 48, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.tint },
+  errorIcon: { backgroundColor: colors.dangerSurface },
   title: { ...typography.section, color: colors.heading, textAlign: 'center' },
   description: { ...typography.copy, color: colors.text, textAlign: 'center' },
 }));

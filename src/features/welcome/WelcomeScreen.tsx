@@ -1,18 +1,23 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { createThemedStyles } from '../../shared/theme/ThemeProvider';
-import { spacing, typography } from '../../shared/theme/tokens';
+import { pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
+import { BrandMark } from '../../shared/ui/BrandMark';
+import { Button } from '../../shared/ui/controls';
 
-export function WelcomeScreen() {
+export function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
   const { styles } = useStyles();
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text accessibilityRole="header" style={styles.title}>
-          GlobeGo
-        </Text>
-        <Text style={styles.tagline}>Explore the World, Anywhere</Text>
+        <View style={styles.panel}>
+          <BrandMark />
+          <Text accessibilityRole="header" style={styles.title}>GlobeGo</Text>
+          <Text style={styles.tagline}>Explore the World, Anywhere</Text>
+          <Text style={styles.description}>Discover countries, save your favourites, and browse downloaded information on the go.</Text>
+          <Button label="Back to sign in" icon="arrow-right" onPress={onContinue} />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -26,17 +31,16 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'center',
-    gap: spacing.small,
-    padding: spacing.large,
+    padding: spacing.medium,
   },
+  panel: { width: '100%', maxWidth: pageMaxWidth, alignSelf: 'center', backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.extraLarge, gap: spacing.medium },
   title: {
     ...typography.title,
-    color: colors.heading,
-    textAlign: 'center',
+    color: colors.heroTitle,
   },
   tagline: {
-    ...typography.body,
-    color: colors.text,
-    textAlign: 'center',
+    ...typography.section,
+    color: colors.heroText,
   },
+  description: { ...typography.copy, color: colors.heroText, marginBottom: spacing.small },
 }));
