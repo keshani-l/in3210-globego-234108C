@@ -1,8 +1,8 @@
 import Feather from '@expo/vector-icons/Feather';
-import { useState, type ComponentProps } from 'react';
+import { useId, useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { createThemedStyles } from '../../shared/theme/ThemeProvider';
+import { createThemedStyles, useAppTheme } from '../../shared/theme/ThemeProvider';
 import { radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import type { FeatherName } from '../../shared/ui/controls';
 
@@ -15,16 +15,23 @@ type Props = ComponentProps<typeof TextInput> & {
 
 export function AuthField({ label, icon, error, password, ...input }: Props) {
   const { colors, styles } = useStyles();
+  const { mode } = useAppTheme();
+  const errorId = useId();
   const [visible, setVisible] = useState(false);
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.control, focused && styles.focused, error && styles.invalid]}>
-        <Feather name={icon} size={18} color={colors.muted} />
+        <Feather name={icon} size={18} color={colors.muted} aria-hidden />
         <TextInput
           {...input}
           accessibilityLabel={label}
+          accessibilityHint={error}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
+          keyboardAppearance={mode}
+          selectionColor={colors.primary}
           secureTextEntry={password && !visible}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
@@ -34,14 +41,14 @@ export function AuthField({ label, icon, error, password, ...input }: Props) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
-            onPress={() => setVisible(!visible)}
+            onPress={() => setVisible((previous) => !previous)}
             style={styles.toggle}
           >
-            <Feather name={visible ? 'eye-off' : 'eye'} size={19} color={colors.primary} />
+            <Feather name={visible ? 'eye-off' : 'eye'} size={19} color={colors.primary} aria-hidden />
           </Pressable>
         )}
       </View>
-      {error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>}
+      {error && <Text nativeID={errorId} accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>}
     </View>
   );
 }
@@ -58,7 +65,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     borderRadius: radius.control,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.input,
   },
   focused: { borderColor: colors.primary },
   invalid: { borderColor: colors.danger },

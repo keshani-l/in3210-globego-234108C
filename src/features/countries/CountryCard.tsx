@@ -29,7 +29,7 @@ export function CountryCard({ country, onPress, action }: { country: CountrySumm
             {country.population !== undefined && ` · ${formatCountryNumber(country.population)} people`}
           </Text>
         </View>
-        <Feather name="chevron-right" size={20} color={colors.primary} />
+        <Feather name="chevron-right" size={20} color={colors.primary} aria-hidden />
       </Pressable>
       {action && <View style={styles.action}>{action}</View>}
     </View>
@@ -48,7 +48,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   country: {
     flex: 1, minWidth: 0, minHeight: touchTarget, flexDirection: 'row', alignItems: 'center',
-    gap: spacing.medium, padding: spacing.medium, borderRadius: radius.panel,
+    gap: spacing.small, padding: spacing.medium, borderRadius: radius.panel,
   },
   action: { paddingRight: spacing.small },
   pressed: { backgroundColor: colors.tint },

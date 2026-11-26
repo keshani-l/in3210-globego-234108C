@@ -1,5 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { createThemedStyles } from '../../shared/theme/ThemeProvider';
 import { radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
@@ -7,9 +8,10 @@ import { regions, type RegionFilter } from './countryDiscovery';
 
 export function CountrySearchBar({ search, onChange }: { search: string; onChange: (value: string) => void }) {
   const { colors, styles } = useStyles();
+  const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.search}>
-      <Feather name="search" size={20} color={colors.primary} />
+    <View style={[styles.search, focused && styles.focused]}>
+      <Feather name="search" size={20} color={colors.primary} aria-hidden />
       <TextInput
         accessibilityLabel="Search by country or capital"
         placeholder="Search by country or capital"
@@ -17,12 +19,15 @@ export function CountrySearchBar({ search, onChange }: { search: string; onChang
         value={search}
         onChangeText={onChange}
         autoCorrect={false}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        selectionColor={colors.primary}
         returnKeyType="search"
         style={styles.input}
       />
       {search !== '' && (
         <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChange('')} style={styles.clear}>
-          <Feather name="x" size={20} color={colors.primary} />
+          <Feather name="x" size={20} color={colors.primary} aria-hidden />
         </Pressable>
       )}
     </View>
@@ -32,7 +37,7 @@ export function CountrySearchBar({ search, onChange }: { search: string; onChang
 export function CountryRegionFilter({ region, onChange }: { region: RegionFilter; onChange: (value: RegionFilter) => void }) {
   const { styles } = useStyles();
   return (
-    <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={styles.chips}>
+    <View style={styles.chips}>
       {regions.map((value) => {
         const selected = value === region;
         return (
@@ -48,7 +53,7 @@ export function CountryRegionFilter({ region, onChange }: { region: RegionFilter
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -59,14 +64,15 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     alignItems: 'center',
     gap: spacing.small,
     paddingLeft: spacing.medium,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.input,
     borderRadius: radius.control,
     borderWidth: 1,
     borderColor: colors.border,
   },
+  focused: { borderColor: colors.primary },
   input: { ...typography.copy, flex: 1, minWidth: 0, minHeight: touchTarget, color: colors.heading, paddingRight: spacing.small },
   clear: { width: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
-  chips: { gap: spacing.small, paddingBottom: spacing.small },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
   chip: {
     minHeight: touchTarget,
     minWidth: touchTarget,

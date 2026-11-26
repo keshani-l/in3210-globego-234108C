@@ -1,7 +1,8 @@
 import Feather from '@expo/vector-icons/Feather';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { appearances } from '../../shared/theme/appearance';
+import { appearances, type Appearance } from '../../shared/theme/appearance';
 import { createThemedStyles, useAppTheme } from '../../shared/theme/ThemeProvider';
 import { radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import { Button, StatusMessage } from '../../shared/ui/controls';
@@ -15,6 +16,7 @@ const options = {
 export function AppearanceSettings() {
   const { colors, styles } = useStyles();
   const { preference, setAppearance, saveError } = useAppTheme();
+  const [focused, setFocused] = useState<Appearance>();
 
   return (
     <View style={styles.panel}>
@@ -30,12 +32,14 @@ export function AppearanceSettings() {
               accessibilityRole="radio"
               accessibilityLabel={label}
               accessibilityState={{ checked }}
+              onFocus={() => setFocused(value)}
+              onBlur={() => setFocused(undefined)}
               onPress={() => setAppearance(value)}
-              style={({ pressed }) => [styles.option, checked && styles.checked, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.option, checked && styles.checked, pressed && styles.pressed, focused === value && styles.focused]}
             >
-              <Feather name={icon} size={18} color={colors.primary} />
+              <Feather name={icon} size={18} color={colors.primary} aria-hidden />
               <Text style={styles.label}>{label}</Text>
-              {checked && <Feather name="check" size={16} color={colors.primary} />}
+              {checked && <Feather name="check" size={16} color={colors.primary} aria-hidden />}
             </Pressable>
           );
         })}
@@ -60,5 +64,6 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   checked: { backgroundColor: colors.tint, borderColor: colors.primary },
   pressed: { opacity: 0.8 },
+  focused: { outlineColor: colors.primary, outlineWidth: 2, outlineStyle: 'solid', outlineOffset: 2 },
   label: { ...typography.label, color: colors.heading },
 }));
