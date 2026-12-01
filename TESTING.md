@@ -4,6 +4,16 @@
 
 **Project** GlobeGo, IN3210 Mobile Applications Development, 234108C
 
+## Phase 8 documentation verification
+
+| ID | Feature and scenario | Expected result | Actual result and environment | Status |
+| --- | --- | --- | --- | --- |
+| DOC-01 | Rerun TypeScript, ESLint and Jest after documentation changes | All three checks pass | Windows PowerShell. TypeScript and ESLint exited 0 and 44 Jest tests passed across seven suites | Pass |
+| DOC-02 | Screenshots from the running app | PNGs show the documented UI at a consistent mobile viewport | Headless Chrome captured 11 images at 390 × 844 using the live demo services. The offline banner was captured using browser network emulation | Pass |
+| DOC-03 | Local documentation links and Mermaid diagrams | Linked files, fragment and screenshot paths resolve, and all diagrams render | Verified 43 relative references across the documentation and rendered all six Mermaid diagrams in Chrome | Pass |
+
+The detailed results below are from Phase 7. Bundle exports, Expo compatibility, the npm audits and native runtime status were carried forward during documentation work.
+
 ## Testing environment
 
 - Windows PowerShell, Node.js 26.13.1, Expo 58.0.26 and React Native 0.88.1.

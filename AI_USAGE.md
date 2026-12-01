@@ -1,5 +1,7 @@
 # AI usage
 
+This record describes OpenAI Codex assistance for the IN3210 GlobeGo project. It records work performed with AI and the evidence used to check it. Automated and browser results are identified separately from native device testing.
+
 ## Phase 1 — 24 November 2026
 
 For the IN3210 GlobeGo assignment (234108C), I asked OpenAI Codex to initialize the project using Expo's blank TypeScript template, preserve the existing repository and README, and keep the work to Phase 1.
@@ -32,8 +34,24 @@ Codex implemented and tested the versioned AsyncStorage country cache, connectiv
 
 Codex ran TypeScript, ESLint, Expo's dependency compatibility check, and all 37 Jest tests. Expo exported web, Android, and iOS bundles. Chrome network emulation verified offline browsing and wishlist changes, a single refresh each for Home and visible Details on reconnect, and first-use recovery. A separate Chrome reload and re-login with Countrydrop blocked verified cache persistence. Native runtime behaviour and offline SecureStore restoration were not tested on a device or emulator.
 
+## Phase 6 — persistent appearance and TypeScript correction
+
+The repository records the Light, Dark and System implementation, UI and accessibility changes, and appearance regression tests. During review, the student ran the TypeScript check, identified `TS2322` in `AppearanceSettings.tsx`, and asked Codex to correct it.
+
+The selector used React's DOM `KeyboardEvent<HTMLElement>`, while React Native's `Pressable` expected a native synthetic key event. Codex inspected the installed React Native declarations and React Native Web implementation, derived the callback type from `PressableProps`, read the key from `nativeEvent`, and guarded DOM focus operations with web and element checks. Codex also corrected the web radio checked state and preserved the existing ThemeProvider change that avoids an unnecessary save when the active preference is selected again.
+
+TypeScript, ESLint and all 43 Jest tests passed after the correction. A scripted headless Chrome check with mocked sign-in exercised arrow navigation and wraparound, Enter and Space, focus behaviour, System colour scheme and Dark preference restoration. Android and iOS runtime behaviour was outside that check.
+
+This was an AI-assisted correction. If the assignment requires a personally performed correction or an account of the student's own contribution, that requirement remains for the student to complete and document from their own work.
+
 ## Phase 7 — 1 December 2026
 
 Codex reviewed the existing app and tests and ran scripted Chrome walkthroughs using live demo services and controlled network responses. It checked sign-in, demo registration, navigation, country requests, favourites, offline browsing and reconnection, and theme selection and restoration. It fixed the web region filter's missing pressed state and added a Jest regression test.
 
 Codex ran TypeScript, ESLint, 44 Jest tests, Expo's compatibility check and bundle export, and npm's full and production dependency audits. It updated the existing transitive `cross-spawn` dependency within its declared range to clear the critical audit finding and reviewed the remaining moderate findings and Expo recommendation. It prepared `TESTING.md` with actual results, limitations and native testing steps. The web, Android and iOS bundles exported successfully. Native runtime checks remain pending because no device or emulator was available.
+
+## Phase 8 — 1 December 2026
+
+Codex reviewed the source and existing documentation, drafted the final README and six Mermaid architecture diagrams, and updated the testing and AI assistance records. The README's Key Decisions table is AI-assisted source-based material for the student to review and rewrite.
+
+Codex used PowerShell, Git, npm, Metro and Chrome DevTools Protocol. It captured the running Expo web app at a 390 × 844 mobile viewport with live public demo services. The offline screenshot used Chrome network emulation. It checked relative links and screenshots, rendered the Mermaid diagrams in Chrome and reran TypeScript, ESLint and all 44 Jest tests. Native runtime, bundle export and dependency-audit results in the testing report are carried forward from Phase 7. No application code or dependencies changed in Phase 8.
