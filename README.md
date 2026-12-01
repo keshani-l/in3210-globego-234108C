@@ -1,87 +1,163 @@
-# in3210-globego-234108C
-React Native country discovery app with offline-first functionality for IN3210 Assignment 2.
-
-## GlobeGo
+# GlobeGo
 
 **Explore the World, Anywhere**
 
-IN3210 Mobile Applications Development, University of Moratuwa. Index number 234108C.
+GlobeGo is a travel and country discovery app for the **IN3210 Mobile Applications Development** assignment at the **University of Moratuwa, Faculty of Information Technology**. Index number **234108C**.
 
-Phase 5 lets signed-in users browse saved country information and manage their travel wishlist when they lose connectivity.
+The app helps users explore countries by name, capital or region, learn more about a destination, and build a personal travel wishlist. The compulsory **offline-first** feature keeps previously downloaded information and favourites usable during a disconnect. **Persistent dark mode** is the bonus feature.
+
+## Main features
+
+- Sign in with a DummyJSON demo account or try simulated registration.
+- Browse country cards, search by country or capital, and combine search with a region filter.
+- Open a country for geography, demographics, languages, currencies and time zones when available.
+- Add or remove favourites from Home and Country Details. Each account has its own saved list.
+- Browse cached data and edit favourites offline. Home and visible Details refresh on reconnect.
+- Choose Light, Dark or System in Profile. The app remembers the preference across launches.
 
 ## Run locally
 
-Use Node.js 22 (22.13 or later) or Node.js 24 (24.3 or later) with npm. Node.js 26.13.1 was also used to verify Phase 2. Run the following commands from the project folder. [Expo SDK 58 requirements](https://docs.expo.dev/versions/v58.0.0/)
+Install Node.js 22.13+ or 24.3+ and npm. The recorded verification used Node.js 26.13.1. Run the commands from the project folder. [Expo SDK 58 reference](https://docs.expo.dev/versions/v58.0.0/)
 
 ```sh
+git clone https://github.com/keshani-l/in3210-globego-234108C.git
+cd in3210-globego-234108C
 npm ci
 npm run web
 ```
 
-For a phone, run `npm start` and open the project with an Expo Go version that supports Expo SDK 58. For a configured emulator, use `npm run android`. On macOS with the iOS Simulator, use `npm run ios`. In Windows PowerShell, use `npm.cmd` if the shell blocks `npm.ps1`.
+| Command | Use |
+| --- | --- |
+| `npm run web` | Open the app in a browser |
+| `npm start` | Start Metro and scan the QR code with an SDK 58-compatible Expo Go build |
+| `npm run android` | Open on a configured Android emulator or connected Android device |
+| `npm run ios` | Open in the iOS Simulator on macOS |
 
-## Demo sign-in
+On Windows PowerShell, use `npm.cmd` if the execution policy blocks `npm.ps1`. [Expo Go version compatibility](https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/)
 
-| Field | Value |
+### Demo sign-in
+
+| Field | Public DummyJSON demo value |
 | --- | --- |
 | Username | `emilys` |
 | Password | `emilyspass` |
 
-The login form calls DummyJSON's `POST /auth/login`. Registration calls `POST /users/add` and returns you to Login with a confirmation. DummyJSON simulates the registration response without saving an account. Use an existing demo account to sign in and enter only sample information in the registration form. [DummyJSON authentication](https://dummyjson.com/docs/auth) · [DummyJSON user registration](https://dummyjson.com/docs/users#users-add)
+DummyJSON simulates registration and returns a successful response without creating a usable account. Enter only sample information in the registration form and use an existing demo account to sign in afterward. [DummyJSON authentication](https://dummyjson.com/docs/auth) · [DummyJSON registration](https://dummyjson.com/docs/users#users-add)
 
-## App architecture
+## Screenshots
 
-- **Interface.** Expo SDK 58, React Native and TypeScript power the app. Feather supplies the icons, and the shared theme keeps colours, spacing and typography consistent. Zod checks required fields, registration email and matching passwords before submission.
-- **Requests and state.** RTK Query handles the two DummyJSON requests. Redux Toolkit stores the authentication status, user profile and expiry time. Passwords stay in the form and request code. Signing out also clears the authentication API cache.
-- **Session storage.** Android and iOS use Expo SecureStore for the access token and profile. An unexpired saved session restores locally, so startup can work offline. Expired or malformed saved sessions are discarded, and users sign in again when the token expires. Restoration uses the saved JWT expiry and the device clock. Server-side revocation checks require an online request. On web, the session lives in memory and a page refresh or close signs the user out. [Expo SecureStore](https://docs.expo.dev/versions/v58.0.0/sdk/securestore/)
-- **Navigation.** React Navigation shows Login and Registration while signed out. Signing in opens the Home, Favourites and Profile tabs. Home opens Details with a typed country ID. Profile shows the signed-in user's information and provides the sign-out button. The entry point is `index.ts`, which registers `App.tsx` and its React Navigation container. Expo CLI may print a router-directory message when it sees `src/app`.
-- **Countries.** `src/features/countries` contains the screens, response parsers, local filters, and a separate `countriesApi` RTK Query slice. Redux registers that slice alongside `authApi`. The list has one in-memory cache entry, while Details has an entry per country code. The parsers validate the response shape and convert fields into TypeScript models before the screens use them.
+Captured from the running Expo web app in a **390 × 844 Chrome mobile viewport**. The country and sign-in data came from the live demo services. The offline screenshot uses Chrome network emulation.
 
-## Country discovery and API
+### Sign-in and discovery
 
-Home downloads the country list and uses a virtualized list to show flags, names, capitals, regions, and population. Search matches country names and capitals without a new request. The region filter applies to the same results, and Clear filters resets both controls. Use pull-to-refresh on mobile or the Refresh button to request the latest available list.
+<p>
+  <img src="docs/screenshots/login.png" alt="Login with empty username and password fields" width="245">
+  <img src="docs/screenshots/home.png" alt="Home country cards with search and region controls" width="245">
+  <img src="docs/screenshots/country-details.png" alt="Sri Lanka country details" width="245">
+</p>
 
-Open any country card to load its Details by three-letter code. Details shows the flag, official name, geography, population, area, languages, currencies, time zones, and independence status where available.
+<p>
+  <img src="docs/screenshots/favourites.png" alt="Favourites with Japan and Sri Lanka saved" width="245">
+  <img src="docs/screenshots/offline-mode.png" alt="Offline banner above cached country information" width="245">
+</p>
 
-The app uses Countrydrop, a public mirror of the legacy REST Countries v3.1 dataset. The official hosted v3.1 service has been retired, and the official v5 service requires a key. The mirror uses a February 2026 snapshot, so figures can differ from current estimates. Country requests and remote flag images require a connection. [Countrydrop API reference](https://plainworkdigital.com/d20261017a29/api-reference) · [REST Countries API versions](https://restcountries.com/docs/countries/api-versions)
+### Account, filters and appearance
 
-| Request | Purpose |
+<p>
+  <img src="docs/screenshots/registration.png" alt="Demo registration form" width="245">
+  <img src="docs/screenshots/profile.png" alt="Profile screen for the public demo account" width="245">
+  <img src="docs/screenshots/search-and-filter.png" alt="Asia region and Kotte search showing Sri Lanka" width="245">
+</p>
+
+<p>
+  <img src="docs/screenshots/appearance-settings.png" alt="Appearance settings showing Light, Dark and System options" width="245">
+  <img src="docs/screenshots/dark-mode-home.png" alt="Home country cards in dark mode" width="245">
+  <img src="docs/screenshots/dark-mode-details.png" alt="Sri Lanka country details in dark mode" width="245">
+</p>
+
+## Architecture
+
+`index.ts` registers `App.tsx`. The app sets up safe areas, the Redux store, connectivity monitoring and the theme. React Navigation shows the signed-out stack with Login, Welcome and Registration, or the signed-in tabs with Home, Favourites and Profile. Both Home and Favourites open Country Details in the Home stack using a country ID. [Architecture and six flow diagrams](docs/ARCHITECTURE.md)
+
+| Technology | Role |
 | --- | --- |
-| `GET /v3.1/all?fields=cca3,name,capital,region,flags,population` | Download the six fields used for discovery |
-| `GET /v3.1/alpha/{cca3}?fields=cca3,name,capital,region,flags,population,subregion,area,languages,currencies,timezones,independent` | Load one country's details, for example `LKA` |
+| Expo SDK 58, React Native and React Native Web | Shared app and UI for Android, iOS and web |
+| TypeScript and Zod | Type checks, form validation and API response validation |
+| React Navigation | Typed stacks and bottom tabs |
+| Redux Toolkit and RTK Query | Shared app state, API requests and request caching |
+| AsyncStorage and Expo SecureStore | Local country, favourites and appearance data, plus secure native session storage |
+| NetInfo and browser connectivity events | Disconnect and reconnect detection |
+| ThemeProvider and Feather icons | Shared Light and Dark palettes, theme tokens and iconography |
+| Jest | Automated tests for app logic, storage and web accessibility |
 
-## Favourites and storage
+```text
+index.ts                     Expo entry point
+App.tsx                      App providers and service setup
+src/
+  app/                       Redux store, connectivity and navigation
+  features/
+    auth/                    Login, registration and session storage
+    countries/               Discovery, details, API and offline cache
+    favourites/              Wishlist, Redux state and persistence
+    profile/                 Account, sign-out and appearance controls
+    welcome/                 Welcome screen
+  shared/
+    theme/                   Theme provider, tokens and storage
+    ui/                      Shared controls and layouts
+docs/                        Architecture and browser screenshots
+```
 
-Tap the heart on a Home card or the Favourites button on Country Details. Both update the same Redux Toolkit slice, which uses the three-letter country code to prevent duplicates. The Favourites tab shows the saved count and cards, provides removal and Details navigation, and offers **Explore Countries** when the wishlist is empty.
+### API integration and state management
 
-After sign-in, Redux listener middleware reads the active user's wishlist from a versioned AsyncStorage key based on that user's ID. Edits wait until loading finishes, then update Redux immediately and persist in order. Signing out clears the in-memory list. Signing in again restores that account's saved list. Read and write failures offer a retry, and readable entries are recovered from partially corrupted records.
+| Service | Requests and role |
+| --- | --- |
+| DummyJSON | `POST /auth/login` for demo sign-in and `POST /users/add` for simulated registration |
+| Countrydrop | `GET /v3.1/all` for summaries and `GET /v3.1/alpha/{cca3}` for details. Both request only the fields used by the app |
 
-AsyncStorage holds country summaries and any details collected for saved countries. It is unencrypted and suitable for this non-sensitive data. Authentication tokens remain in SecureStore on native devices, and web authentication remains in memory. Saved cards can show their stored text when Countrydrop is unavailable. [Expo AsyncStorage](https://docs.expo.dev/versions/v58.0.0/sdk/async-storage/)
+The Redux store combines authentication, connectivity, country cache, favourites and two RTK Query API slices. Home filters its existing data locally. Validated responses update the country cache, and the screens handle loading, missing fields, errors and retry. [Countrydrop API reference](https://plainworkdigital.com/d20261017a29/api-reference)
 
-## Offline-first browsing
+### Authentication and favourites
 
-- **Cache.** AsyncStorage keeps the full country list at `globego.countries.v1.list` and one record per viewed country at `globego.countries.v1.details.<code>`. Each record contains a schema version, the last successful fetch timestamp, and normalized country data. Home restores the list at startup, and Details restores its record when opened. Missing, corrupted, or incompatible records are treated as absent. Only validated responses replace previously saved data.
-- **Refresh.** Saved information remains visible while RTK Query refreshes it in the background. On native platforms, NetInfo reports connectivity. On web, the app listens for the browser’s online and offline events. A confirmed disconnect pauses country requests. On reconnect, Home and the visible Details screen resubscribe, and RTK Query deduplicates requests. A server failure leaves saved content and its timestamp available.
-- **What works offline.** Search, region filters, saved details, and wishlist edits work with the stored information. An unvisited country can show its summary from the list or wishlist, with missing fields marked unavailable. First-time offline use shows a message explaining how to download the list.
-- **Limits.** Downloading new data requires a connection. GlobeGo stores flag URLs and shows a fallback when an image cannot load. Native offline browsing requires an unexpired SecureStore session. A browser refresh ends the web session, so sign in online again to reopen the retained country cache.
+Passwords stay in the form and request code. On Android and iOS, SecureStore saves the token and profile. At startup the app restores a valid, unexpired saved session. Web sessions live in memory. Logout clears the session and the in-memory wishlist without deleting the account's saved favourites.
 
-### Demonstrate offline browsing
+Favourites use the three-letter country code to prevent duplicates. A Redux listener restores favourites by user ID and saves changes to a versioned AsyncStorage key. Updates appear immediately, and writes run in order for each account. Storage failures can be retried.
 
-1. Sign in online with the demo account. Wait for Home's **Last updated** time and open **Sri Lanka** once to save its details.
-2. Keep the browser tab open. Switch Chrome DevTools Network to **Offline** and show the banner. On Home, choose **Asia** and search for **Kotte**.
-3. Open Sri Lanka again and show its cached languages. Add or remove a favourite. Open an unvisited country to show what a summary looks like offline.
-4. Restore the network while Details is visible. Show the banner disappearing, the missing details loading, and the update time changing.
+### Offline-first browsing
 
-## Checks
+Home restores the last valid list from AsyncStorage. Details restores a record for its country code and can fall back to a saved favourite or a list summary. A confirmed disconnect pauses country requests. Search, filters and favourites edits continue to use local data. On reconnect, Home and the visible Details screen request fresh data. Failed requests preserve the last good records.
+
+To see this in Chrome, sign in online, let Home load, and open Sri Lanka Details once. With the tab open, set DevTools Network to **Offline**, then use **Asia** and search for **Kotte**. Open the saved details, edit favourites, and return to **Online** to see the banner clear and the data refresh.
+
+### Persistent dark mode
+
+`ThemeProvider` restores the appearance preference from AsyncStorage before rendering the navigator. Light and Dark select a palette directly. System follows the device or browser colour scheme. The selection applies to screens and React Navigation. The appearance control supports web keyboard navigation and reports storage failures with a retry action.
+
+## Key Decisions
+
+> **Student review required before submission.** These are AI-assisted notes based on the implementation. Rewrite the decisions in your own words and add the reasoning or trade-offs you personally considered.
+
+| Decision | Notes to review | Source |
+| --- | --- | --- |
+| Use RTK Query for the two APIs | The API slices centralize request lifecycles and support deduplication. A separate disk cache provides data after a restart or during a disconnect. | [Store](src/app/store.ts) · [Country requests](src/features/countries/countriesApi.ts) |
+| Use SecureStore and AsyncStorage for different data | Native SecureStore holds the access token and profile. AsyncStorage holds country records, favourites and the appearance preference. Web sessions live in memory. | [Session storage](src/features/auth/sessionStorage.ts) · [Favourites storage](src/features/favourites/favouritesStorage.ts) |
+| Pass only a country ID to Details | A small, typed route parameter works from either tab. The ID identifies both the saved record and the independent details request. | [Route types](src/app/navigation/routes.ts) · [Offline hooks](src/features/countries/useOfflineCountries.ts) |
+| Keep the last valid country response | Invalid responses and network errors leave the saved list and details intact, so users can continue to browse the information they already have. | [Country requests](src/features/countries/countriesApi.ts) · [Cache storage](src/features/countries/countryCacheStorage.ts) |
+| Use the Countrydrop v3.1 mirror | The mirror provides the legacy list and code endpoints used by the app. The trade-off is that figures come from a dataset snapshot. | [Country requests](src/features/countries/countriesApi.ts) · [Countrydrop API reference](https://plainworkdigital.com/d20261017a29/api-reference) |
+
+## Testing
 
 ```sh
 npm run typecheck
 npm run lint
 npm test
-npx expo install --check
-npx expo export --platform all
 ```
 
-All 37 Jest tests passed, including the existing authentication, discovery, and favourites tests. TypeScript, ESLint, and Expo dependency compatibility passed. Expo exported web, Android, and iOS bundles.
+TypeScript and ESLint passed. **44 Jest tests across seven suites passed.** Chrome verified the main user flows with live demo services and used controlled responses to test offline recovery, failed requests and session expiry. Expo exported bundles for web, Android and iOS during final QA. [Testing results and device instructions](TESTING.md) · [AI assistance record](AI_USAGE.md)
 
-Chrome verified offline search, filtering, cached Details, summary fallback, and wishlist changes under network emulation. The list and visible Details refreshed once each on reconnect. A separate reload and re-login with Countrydrop blocked restored the previous cache and favourites. Native runtime behaviour, including offline SecureStore session restoration, still needs a device or emulator check.
+## Known limitations
+
+- DummyJSON registration is simulated. Countrydrop serves a snapshot, so figures can differ from current estimates.
+- The first country download requires internet. The cache stores flag URLs, so remote images may be unavailable offline and show a fallback.
+- A browser refresh or close ends the web session. Android and iOS can restore only a valid, unexpired saved session.
+- Native runtime tests, including SecureStore restoration, offline cold start and the pull-to-refresh gesture, remain pending.
+- Expo 58.0.26 is installed and the compatibility check recommends `~58.1.0`. The last full npm audit reported 20 moderate findings, including three in the production dependency tree, and zero high or critical findings. [Dependency results](TESTING.md#build-and-dependency-checks)
