@@ -31,3 +31,9 @@ Codex ran TypeScript, ESLint, Expo's compatibility check, and all 31 Jest tests.
 Codex implemented and tested the versioned AsyncStorage country cache, connectivity detection, reconnect refresh, offline banner, and Home and Details fallbacks. It added six Jest tests and updated the README with the cache design and offline demo.
 
 Codex ran TypeScript, ESLint, Expo's dependency compatibility check, and all 37 Jest tests. Expo exported web, Android, and iOS bundles. Chrome network emulation verified offline browsing and wishlist changes, a single refresh each for Home and visible Details on reconnect, and first-use recovery. A separate Chrome reload and re-login with Countrydrop blocked verified cache persistence. Native runtime behaviour and offline SecureStore restoration were not tested on a device or emulator.
+
+## Phase 7 — 1 December 2026
+
+Codex reviewed the existing app and tests and ran scripted Chrome walkthroughs using live demo services and controlled network responses. It checked sign-in, demo registration, navigation, country requests, favourites, offline browsing and reconnection, and theme selection and restoration. It fixed the web region filter's missing pressed state and added a Jest regression test.
+
+Codex ran TypeScript, ESLint, 44 Jest tests, Expo's compatibility check and bundle export, and npm's full and production dependency audits. It updated the existing transitive `cross-spawn` dependency within its declared range to clear the critical audit finding and reviewed the remaining moderate findings and Expo recommendation. It prepared `TESTING.md` with actual results, limitations and native testing steps. The web, Android and iOS bundles exported successfully. Native runtime checks remain pending because no device or emulator was available.
