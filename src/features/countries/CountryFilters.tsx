@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { createThemedStyles } from '../../shared/theme/ThemeProvider';
 import { radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
@@ -40,12 +40,15 @@ export function CountryRegionFilter({ region, onChange }: { region: RegionFilter
     <View style={styles.chips}>
       {regions.map((value) => {
         const selected = value === region;
+        const selectionProps = Platform.OS === 'web'
+          ? { 'aria-pressed': selected }
+          : { accessibilityState: { selected } };
         return (
           <Pressable
             key={value}
             accessibilityRole="button"
             accessibilityLabel={`Filter by ${value}`}
-            accessibilityState={{ selected }}
+            {...selectionProps}
             onPress={() => onChange(value)}
             style={[styles.chip, selected && styles.selected]}
           >
