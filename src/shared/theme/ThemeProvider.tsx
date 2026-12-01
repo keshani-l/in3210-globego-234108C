@@ -54,6 +54,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   }, [mode, colors.background]);
 
   function setAppearance(value: Appearance) {
+    if (value === preference && !saveError) return;
     const change = ++latestChange.current;
     setPreference(value);
     setSaveError(false);
