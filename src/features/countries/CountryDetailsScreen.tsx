@@ -64,7 +64,7 @@ export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoute
           <DetailsContent country={snapshot}>
             {!hasFullDetails && <StatusMessage text="Only a country summary is available. Missing details are marked as unavailable." />}
             <Button
-              label={favouritesStatus === 'loading' ? 'Restoring favourites…' : saved ? 'Remove from Favourites' : 'Add to Favourites'}
+              label={favouritesStatus === 'loading' ? 'Restoring favourites…' : saved ? 'Remove from Wishlist' : 'Add to Wishlist'}
               kind={saved ? 'secondary' : 'primary'}
               icon="heart"
               busy={favouritesStatus === 'loading'}
