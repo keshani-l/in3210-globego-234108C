@@ -20,19 +20,20 @@ Convert the existing GlobeGo repository into **Wanderlist** — "Your bucket lis
 2. **Generate native scaffolding using the official Community CLI on the student's machine** (native project generation cannot be verified in this workspace):
    ```powershell
    cd C:\Users\USER
-   npx.cmd @react-native-community/cli@21.1.1 init Wanderlist --version 0.88.1
+   npx.cmd @react-native-community/cli@latest init Wanderlist --version 0.88.1
    ```
-   Verify toolchain prerequisites (Node, JDK, Android Studio, SDK 36, emulator); on macOS additionally Xcode and CocoaPods. Copy the generated `android/` and `ios/` plus appropriate native config into the migration worktree. Preserve the generated template's pinned React/React Native/CLI versions and Babel/Metro/Jest setup.
+   Verify exact CLI-template compatibility and toolchain prerequisites from the official environment guide before running. On Windows configure Node, a supported JDK, Android Studio/SDK and emulator; on macOS additionally Xcode and CocoaPods. Avoid hard-coding an unverified Android SDK level. Copy the generated `android/` and `ios/` plus appropriate native config into the migration worktree. Preserve the generated template's pinned React/React Native/CLI versions and Babel/Metro/Jest setup.
 3. **Replace Expo-only dependencies**: Expo Router/Metro runtime, Expo SecureStore, Expo Fonts/System UI, Expo icons, React Native Web-specific workarounds. Remove web scripts only after the native app boots.
 4. **Add the requested native dependencies** with installation versions checked against RN 0.88.1; run npm install on the student's machine, commit its generated lockfile:
    ```powershell
    npm.cmd install @react-navigation/native @react-navigation/native-stack @react-navigation/bottom-tabs react-native-screens react-native-safe-area-context
    npm.cmd install @reduxjs/toolkit react-redux redux-persist react-native-mmkv react-native-nitro-modules
    npm.cmd install react-hook-form @hookform/resolvers zod react-native-keychain @react-native-community/netinfo
-   npm.cmd install @react-native-vector-icons/feather react-native-fast-image
+   npm.cmd install @react-native-vector-icons/feather
+   # Choose and install a verified RN 0.88-compatible disk-caching image library; do not assume react-native-fast-image works with the current architecture.
    npm.cmd install --save-dev @testing-library/react-native @types/react jest eslint prettier typescript
    ```
-   The original `react-native-vector-icons` package now recommends the official per-icon family package `@react-native-vector-icons/feather`. It remains the same maintained Feather icon library. If the assignment insists on the old import, verify its compatibility first instead of mixing icon packages.
+   The original `react-native-vector-icons` package now recommends the official per-icon family package `@react-native-vector-icons/feather`. Use the official Feather family as an equivalent only if allowed by the stated icon-library constraint; otherwise obtain approval. If the assignment insists on the old import, verify its compatibility first instead of mixing icon packages.
 5. **Typed routes and auth**: AuthStack (Login/Register), MainTabs (Explore/Wishlist/Profile), two typed Detail stacks with `{code: string}`. Keep only {user,status} in auth slice; Keychain stores access token. Read token directly for authorized API calls; never persist token to Redux, MMKV or logs.
 6. **Form validation**: react-hook-form + Zod. Registration is simulated via DummyJSON; an added user cannot automatically sign in. Display demo account.
 7. **Data API**: adapt existing, validated Countrydrop country-list/details API to `Country` and `CountryDetails` models; cover fields missing from source as `Unavailable`. No fabricated country data. Search name/capital, region chips, retry, loading skeletons, empty states. Add border navigation only when border codes exist.
