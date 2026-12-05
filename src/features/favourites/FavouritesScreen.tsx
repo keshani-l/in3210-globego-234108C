@@ -42,8 +42,8 @@ export function FavouritesScreen({ navigation }: BottomTabScreenProps<AppTabs, '
           <View style={styles.header}>
             <View style={styles.hero}>
               <Feather name="heart" size={24} color={colors.heroText} />
-              <Text accessibilityRole="header" style={styles.title}>My Favourites</Text>
-              <Text style={styles.subtitle}>Your personal travel wishlist</Text>
+              <Text accessibilityRole="header" style={styles.title}>My Wishlist</Text>
+              <Text style={styles.subtitle}>Places I want to visit</Text>
             </View>
             <OfflineCountryStatus status={connection} hasData={count > 0} />
             <FavouriteStorageNotice />
@@ -61,8 +61,8 @@ export function FavouritesScreen({ navigation }: BottomTabScreenProps<AppTabs, '
         ) : status === 'ready' ? (
           <CountryMessage
             icon="heart"
-            title="No favourites yet"
-            description="Explore the world and save countries you would love to visit."
+            title="Your wishlist is empty"
+            description="Explore countries and save the places you want to visit."
             action={{ label: 'Explore Countries', onPress: () => navigation.navigate('Explore', { screen: 'Home' }) }}
           />
         ) : undefined}
