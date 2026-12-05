@@ -58,11 +58,11 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<HomeRoutes, 'H
             <View style={styles.hero}>
               <View style={styles.brand}>
                 <BrandMark compact />
-                <Text style={styles.brandName}>GlobeGo</Text>
+                <Text style={styles.brandName}>Wanderlist</Text>
               </View>
-              <Text style={styles.greeting}>Hello, {auth.user.firstName}</Text>
-              <Text accessibilityRole="header" style={styles.title}>Explore the World</Text>
-              <Text style={styles.heroCopy}>Find your next destination by country, capital, or region.</Text>
+              <Text style={styles.greeting}>Hi, {auth.user.firstName}</Text>
+              <Text accessibilityRole="header" style={styles.title}>Explore countries</Text>
+              <Text style={styles.heroCopy}>Build your travel bucket list, even when you're offline.</Text>
             </View>
             <OfflineCountryStatus status={status} hasData={data !== undefined} updatedAt={updatedAt} />
             <CountrySearchBar search={search} onChange={setSearch} />
