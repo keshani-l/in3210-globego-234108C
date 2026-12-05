@@ -18,8 +18,8 @@ export function AuthLayout({ title, description, children }: Props) {
             <View style={styles.brand}>
               <BrandMark />
               <View style={styles.brandCopy}>
-                <Text style={styles.name}>GlobeGo</Text>
-                <Text style={styles.tagline}>Explore the World, Anywhere</Text>
+                <Text style={styles.name}>Wanderlist</Text>
+                <Text style={styles.tagline}>Your bucket list of places, even with no signal.</Text>
               </View>
             </View>
             <View style={styles.panel}>
