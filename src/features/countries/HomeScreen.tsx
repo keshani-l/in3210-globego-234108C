@@ -62,7 +62,7 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<HomeRoutes, 'H
               </View>
               <Text style={styles.greeting}>Hi, {auth.user.firstName}</Text>
               <Text accessibilityRole="header" style={styles.title}>Explore countries</Text>
-              <Text style={styles.heroCopy}>Build your travel bucket list, even when you're offline.</Text>
+              <Text style={styles.heroCopy}>Build your travel bucket list, even when you are offline.</Text>
             </View>
             <OfflineCountryStatus status={status} hasData={data !== undefined} updatedAt={updatedAt} />
             <CountrySearchBar search={search} onChange={setSearch} />
