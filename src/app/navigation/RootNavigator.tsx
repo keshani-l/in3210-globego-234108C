@@ -24,8 +24,8 @@ const Home = createNativeStackNavigator<HomeRoutes>();
 const Tabs = createBottomTabNavigator<AppTabs>();
 
 const tabs: Record<keyof AppTabs, { label: string; icon: FeatherName }> = {
-  Explore: { label: 'Home', icon: 'compass' },
-  Favourites: { label: 'Favourites', icon: 'heart' },
+  Explore: { label: 'Explore', icon: 'compass' },
+  Favourites: { label: 'Wishlist', icon: 'heart' },
   Profile: { label: 'Profile', icon: 'user' },
 };
 
@@ -144,7 +144,7 @@ export function RootNavigator() {
     return (
       <View accessibilityRole="progressbar" accessibilityLabel="Restoring session" style={styles.loading}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Opening GlobeGo…</Text>
+        <Text style={styles.loadingText}>Opening Wanderlist…</Text>
       </View>
     );
   }
