@@ -56,7 +56,7 @@ export function ProfileScreen() {
         </View>
       </View>
       <AppearanceSettings />
-      {error && <StatusMessage error text="GlobeGo could not clear your secure session. Please try again." />}
+      {error && <StatusMessage error text="Wanderlist could not clear your secure session. Please try again." />}
       <Button kind="secondary" icon="log-out" label={busy ? 'Signing out…' : 'Sign out'} busy={busy} onPress={logout} />
     </FeaturePage>
   );
