@@ -27,7 +27,7 @@ export function LoginScreen({ openRegistration, openWelcome, registered }: {
       <Button label={form.busy ? 'Signing in…' : 'Sign in'} icon="arrow-right" busy={form.busy} onPress={form.send} />
       {!form.busy && <Button label="Try demo registration" kind="secondary" onPress={openRegistration} />}
       {Platform.OS === 'web' && <StatusMessage text="Your browser session ends when you refresh or close this page." />}
-      {!form.busy && <Button label="About GlobeGo" icon="compass" kind="quiet" onPress={openWelcome} />}
+      {!form.busy && <Button label="About Wanderlist" icon="compass" kind="quiet" onPress={openWelcome} />}
     </AuthLayout>
   );
 }
