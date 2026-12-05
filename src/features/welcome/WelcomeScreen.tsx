@@ -13,8 +13,8 @@ export function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.panel}>
           <BrandMark />
-          <Text accessibilityRole="header" style={styles.title}>GlobeGo</Text>
-          <Text style={styles.tagline}>Explore the World, Anywhere</Text>
+          <Text accessibilityRole="header" style={styles.title}>Wanderlist</Text>
+          <Text style={styles.tagline}>Your bucket list of places, even with no signal.</Text>
           <Text style={styles.description}>Discover countries, save your favourites, and browse downloaded information on the go.</Text>
           <Button label="Back to sign in" icon="arrow-right" onPress={onContinue} />
         </View>
