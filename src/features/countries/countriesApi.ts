@@ -5,7 +5,7 @@ import { saveCountryDetails, saveCountryList } from './countryCacheStorage';
 import { parseCountryDetails, parseCountryList, type CountryDetails, type CountrySummary } from './countryData';
 
 const listFields = 'cca3,name,capital,region,flags,population';
-const detailFields = `${listFields},subregion,area,languages,currencies,timezones,independent`;
+const detailFields = `${listFields},subregion,area,languages,currencies,timezones,independent,borders,idd,car`;
 const invalidResponse = { status: 'CUSTOM_ERROR', error: 'INVALID_COUNTRY_RESPONSE' } as const;
 
 export const countriesApi = createApi({
