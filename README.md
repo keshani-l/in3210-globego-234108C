@@ -154,6 +154,28 @@ npm test
 
 TypeScript and ESLint passed. **44 Jest tests across seven suites passed.** Chrome verified the main user flows with live demo services and used controlled responses to test offline recovery, failed requests and session expiry. Expo exported bundles for web, Android and iOS during final QA. [Testing results and device instructions](TESTING.md) · [AI assistance record](AI_USAGE.md)
 
+## Travel-planning enhancements (development branch)
+
+The `feat/travel-planning` branch adds optional features beyond the IN3210 assignment's required offline-first discovery flow:
+
+- **Visited countries:** mark and unmark a destination as visited from Country Details.
+- **Personal travel notes:** add, edit or delete a 500-character note for each country.
+- **Offline persistence:** visited country codes and notes are saved in a versioned AsyncStorage record scoped to the signed-in user's ID. These are not authentication credentials.
+- **Wishlist statistics:** count saved countries, saved regions and visited countries.
+- **Richer Country Details:** display calling codes and driving side when the API provides them; open neighbouring countries through typed country-code navigation.
+
+**Important:** These features are under development and have not yet passed device testing or the project's full lint/typecheck/Jest checks. The original `main` branch remains the tested GlobeGo submission candidate. Existing country information is still stored separately from user-specific travel plans, and the API can return incomplete or snapshot-based information.
+
+### Verify before merging
+
+1. Switch to `feat/travel-planning` and run `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` and `npm.cmd run web`.
+2. Sign in as a demo user, open Sri Lanka, mark it visited and save a note.
+3. Reload the app, sign in again if using web, and confirm the saved note and visit are restored.
+4. Repeat offline with a previously loaded country. Reconnect and confirm no local edits disappear.
+5. Sign in with another demo account to confirm the previous account's notes and visits are not exposed.
+6. Check calling codes, driving side and neighbouring-country navigation on countries with those fields.
+7. Repeat on a native Android device and update the README screenshots and TESTING.md with real results.
+
 ## Known limitations
 
 - DummyJSON registration is simulated. Countrydrop serves a snapshot, so figures can differ from current estimates.
