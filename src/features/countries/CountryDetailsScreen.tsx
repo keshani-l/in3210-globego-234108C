@@ -14,6 +14,7 @@ import { TravelPlanningPanel } from '../travelPlanning/TravelPlanningPanel';
 import { captureFavouriteDetails, toggleFavourite, type FavouriteCountry } from '../favourites/favouritesSlice';
 import { formatCountryNumber } from './countryDiscovery';
 import { CountryLoading, CountryMessage } from './CountryState';
+import { regionTone } from './countryTones';
 import { FlagImage } from './FlagImage';
 import { OfflineCountryStatus } from './OfflineCountryStatus';
 import { useOfflineCountryDetails } from './useOfflineCountries';
@@ -23,7 +24,9 @@ function CountryInfoCard({ title, icon, children }: PropsWithChildren<{ title: s
   return (
     <View style={styles.card}>
       <View style={styles.cardTitle}>
-        <Feather name={icon} size={20} color={colors.primary} />
+        <View style={styles.sectionIcon} aria-hidden>
+          <Feather name={icon} size={18} color={colors.primary} />
+        </View>
         <Text accessibilityRole="header" style={styles.section}>{title}</Text>
       </View>
       {children}
@@ -44,7 +47,7 @@ function InfoRow({ label, value }: { label: string; value?: string }) {
 export function CountryDetailsScreen({ route, navigation }: NativeStackScreenProps<HomeRoutes, 'CountryDetails'>) {
   const { styles } = useStyles();
   const { countryId } = route.params;
-  const { country: snapshot, fullDetails, hasFullDetails, saved, updatedAt, status, pauseRequests, ready, isError, notFound, refresh } =
+  const { country: snapshot, fullDetails, hasFullDetails, saved, updatedAt, cacheWriteError, cacheWritePending, retryCacheWrite, status, pauseRequests, ready, isFetching, isError, notFound, refresh } =
     useOfflineCountryDetails(countryId);
   const dispatch = useAppDispatch();
   const favouritesStatus = useAppSelector((state) => state.favourites.status);
@@ -55,26 +58,28 @@ export function CountryDetailsScreen({ route, navigation }: NativeStackScreenPro
 
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.content}>
         <FavouriteStorageNotice />
-        <OfflineCountryStatus status={status} hasData={snapshot !== undefined} updatedAt={updatedAt} />
+        <OfflineCountryStatus status={status} offlineMessage={hasFullDetails ? 'Offline · Showing saved details.' : snapshot ? 'Offline · Showing the country summary.' : 'Offline · Connect to download these details.'} updatedAt={updatedAt} refreshing={snapshot !== undefined && isFetching} writeError={cacheWriteError} writePending={cacheWritePending} onRetryWrite={retryCacheWrite} />
         {(isError || notFound) && snapshot && (
           <StatusMessage text="Couldn’t refresh country details. Showing saved information." error />
         )}
         {snapshot ? (
-          <DetailsContent country={snapshot} onOpenNeighbour={(code) => navigation.push('CountryDetails', { countryId: code })}>
-            {!hasFullDetails && <StatusMessage text="Only a country summary is available. Missing details are marked as unavailable." />}
-            <Button
-              label={favouritesStatus === 'loading' ? 'Restoring favourites…' : saved ? 'Remove from Favourites' : 'Add to Favourites'}
-              kind={saved ? 'secondary' : 'primary'}
-              icon="heart"
-              busy={favouritesStatus === 'loading'}
-              disabled={favouritesStatus === 'loadError'}
-              onPress={() => dispatch(toggleFavourite(snapshot))}
-            />
-            {(isError || notFound) && refresh && <Button kind="secondary" label="Retry" onPress={refresh} />}
+          <>
+            <DetailsContent country={snapshot} onOpenNeighbour={(code) => navigation.push('CountryDetails', { countryId: code })}>
+              {!hasFullDetails && <StatusMessage text="Only a country summary is available. Missing details are marked as unavailable." />}
+              <Button
+                label={favouritesStatus === 'loading' ? 'Restoring favourites…' : saved ? 'Remove from Favourites' : 'Add to Favourites'}
+                kind={saved ? 'secondary' : 'primary'}
+                icon="heart"
+                busy={favouritesStatus === 'loading'}
+                disabled={favouritesStatus === 'loadError'}
+                onPress={() => dispatch(toggleFavourite(snapshot))}
+              />
+              {(isError || notFound) && refresh && <Button kind="secondary" label="Retry" onPress={refresh} />}
+            </DetailsContent>
             <TravelPlanningPanel code={countryId} />
-          </DetailsContent>
+          </>
         ) : notFound ? (
           <CountryMessage icon="map-pin" title="Country not found" description="Go back to Home to choose another country." />
         ) : !ready ? (
@@ -92,29 +97,31 @@ export function CountryDetailsScreen({ route, navigation }: NativeStackScreenPro
 }
 
 function DetailsContent({ country, onOpenNeighbour, children }: PropsWithChildren<{ country: FavouriteCountry; onOpenNeighbour: (code: string) => void }>) {
-  const { styles } = useStyles();
+  const { colors, styles } = useStyles();
   return (
     <>
-      <View style={styles.hero}>
-        <FlagImage name={country.name} uri={country.flagUrl} style={styles.flag} />
+      <View style={[styles.hero, { backgroundColor: colors[regionTone(country.region)] }]}>
+        <View style={styles.flagMount}>
+          <FlagImage name={country.name} uri={country.flagUrl} style={styles.flag} />
+        </View>
         <View style={styles.heroCopy}>
           <Text accessibilityRole="header" style={styles.title}>{country.name}</Text>
           {country.officialName && country.officialName !== country.name && <Text style={styles.official}>{country.officialName}</Text>}
         </View>
       </View>
-      {children}
-      <CountryInfoCard title="At a glance" icon="globe">
+      <View style={styles.actions}>{children}</View>
+      <CountryInfoCard title="Country Overview" icon="globe">
         <InfoRow label="Country code" value={country.id} />
         <InfoRow label={country.capitals.length > 1 ? 'Capital cities' : 'Capital city'} value={country.capitals.join(', ')} />
-        <InfoRow label="Region" value={country.region} />
-        <InfoRow label="Subregion" value={country.subregion} />
         <InfoRow label="Independent" value={country.independent === undefined ? undefined : country.independent ? 'Yes' : 'No'} />
       </CountryInfoCard>
-      <CountryInfoCard title="Population and area" icon="bar-chart-2">
+      <CountryInfoCard title="Geography and Population" icon="bar-chart-2">
+        <InfoRow label="Region" value={country.region} />
+        <InfoRow label="Subregion" value={country.subregion} />
         <InfoRow label="Population" value={formatCountryNumber(country.population)} />
         <InfoRow label="Area" value={country.area === undefined ? undefined : `${formatCountryNumber(country.area)} km²`} />
       </CountryInfoCard>
-      <CountryInfoCard title="Travel information" icon="briefcase">
+      <CountryInfoCard title="Travel Essentials" icon="briefcase">
         <InfoRow label="Languages" value={country.languages?.join(', ')} />
         <InfoRow label="Currencies" value={country.currencies?.map(({ code, name, symbol }) =>
           [name, code, symbol ? `(${symbol})` : undefined].filter(Boolean).join(' '),
@@ -125,7 +132,6 @@ function DetailsContent({ country, onOpenNeighbour, children }: PropsWithChildre
       </CountryInfoCard>
       {country.borders && country.borders.length > 0 ? (
         <CountryInfoCard title="Neighbouring countries" icon="map">
-          <Text style={styles.value}>Select a country code to explore its details.</Text>
           <View style={styles.neighbours}>
             {country.borders.map((code) => (
               <Button key={code} kind="secondary" icon="arrow-right" label={code} onPress={() => onOpenNeighbour(code)} />
@@ -140,24 +146,27 @@ function DetailsContent({ country, onOpenNeighbour, children }: PropsWithChildre
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { width: '100%', maxWidth: pageMaxWidth, alignSelf: 'center', padding: spacing.medium, gap: spacing.medium },
-  hero: { backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.medium, gap: spacing.medium },
-  flag: { width: '100%', aspectRatio: 2, maxHeight: 240, alignSelf: 'center' },
-  heroCopy: { gap: spacing.tiny, paddingHorizontal: spacing.small, paddingBottom: spacing.small },
-  title: { ...typography.heading, color: colors.heroTitle },
-  official: { ...typography.copy, color: colors.heroText },
+  hero: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', borderWidth: 1, borderColor: colors.softBorder, borderRadius: radius.panel, padding: spacing.medium, gap: spacing.medium },
+  flagMount: { backgroundColor: colors.surface, padding: spacing.tiny, borderRadius: radius.control, borderWidth: 1, borderColor: colors.softBorder, transform: [{ rotate: '-3deg' }] },
+  flag: { width: 88, height: 64, borderRadius: spacing.small },
+  heroCopy: { gap: spacing.tiny, flexBasis: 144, flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  actions: { gap: spacing.small },
+  title: { ...typography.heading, color: colors.heading },
+  official: { ...typography.copy, color: colors.text },
   card: {
     ...cardShadow,
     backgroundColor: colors.surface,
     borderColor: colors.softBorder,
     borderWidth: 1,
     borderRadius: radius.panel,
-    gap: spacing.medium,
+    gap: spacing.small,
     padding: spacing.medium,
   },
   cardTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.small },
+  sectionIcon: { width: 32, height: 32, borderRadius: radius.control, backgroundColor: colors.yellow, alignItems: 'center', justifyContent: 'center' },
   section: { ...typography.section, color: colors.heading, flex: 1 },
-  row: { gap: spacing.tiny, borderTopColor: colors.softBorder, borderTopWidth: 1, paddingTop: spacing.small },
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: spacing.medium, rowGap: spacing.tiny, borderTopColor: colors.softBorder, borderTopWidth: 1, paddingTop: spacing.small },
   neighbours: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
-  label: { ...typography.label, color: colors.heading },
-  value: { ...typography.copy, color: colors.text },
+  label: { ...typography.label, color: colors.heading, flexBasis: '36%', flexGrow: 1, minWidth: 112 },
+  value: { ...typography.copy, color: colors.text, flexBasis: '52%', flexGrow: 1, minWidth: 112 },
 }));

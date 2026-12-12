@@ -14,6 +14,6 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
 }
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
-  mark: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control, backgroundColor: colors.primary },
+  mark: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.primary },
   compact: { width: 32, height: 32 },
 }));

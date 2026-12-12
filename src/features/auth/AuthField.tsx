@@ -23,7 +23,7 @@ export function AuthField({ label, icon, error, password, ...input }: Props) {
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.control, focused && styles.focused, error && styles.invalid]}>
-        <Feather name={icon} size={18} color={colors.muted} aria-hidden />
+        <Feather name={icon} size={18} color={focused && !error ? colors.primary : colors.muted} aria-hidden />
         <TextInput
           {...input}
           accessibilityLabel={label}
@@ -42,7 +42,7 @@ export function AuthField({ label, icon, error, password, ...input }: Props) {
             accessibilityRole="button"
             accessibilityLabel={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
             onPress={() => setVisible((previous) => !previous)}
-            style={styles.toggle}
+            style={({ pressed }) => [styles.toggle, pressed && styles.togglePressed]}
           >
             <Feather name={visible ? 'eye-off' : 'eye'} size={19} color={colors.primary} aria-hidden />
           </Pressable>
@@ -59,7 +59,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   control: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: touchTarget,
+    minHeight: touchTarget + spacing.small,
     gap: spacing.small,
     paddingLeft: spacing.medium,
     borderRadius: radius.control,
@@ -67,9 +67,10 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.input,
   },
-  focused: { borderColor: colors.primary },
+  focused: { borderColor: colors.primary, backgroundColor: colors.tint },
   invalid: { borderColor: colors.danger },
-  input: { flex: 1, minWidth: 0, minHeight: touchTarget, paddingRight: spacing.small, color: colors.heading, fontSize: 16 },
-  toggle: { width: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
-  error: { ...typography.caption, color: colors.danger },
+  input: { flex: 1, minWidth: 0, minHeight: touchTarget, paddingRight: spacing.small, color: colors.heading, ...typography.copy },
+  toggle: { width: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control },
+  togglePressed: { backgroundColor: colors.tint },
+  error: { ...typography.caption, color: colors.danger, fontWeight: '600' },
 }));

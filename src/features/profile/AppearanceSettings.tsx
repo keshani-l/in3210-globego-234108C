@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View, type PressableProps } from
 
 import { appearances, type Appearance } from '../../shared/theme/appearance';
 import { createThemedStyles, useAppTheme } from '../../shared/theme/ThemeProvider';
-import { radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
+import { cardShadow, radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import { Button, StatusMessage } from '../../shared/ui/controls';
 
 const options = {
@@ -78,17 +78,17 @@ export function AppearanceSettings() {
 }
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
-  panel: { backgroundColor: colors.surface, borderRadius: radius.panel, borderWidth: 1, borderColor: colors.softBorder, padding: spacing.large, gap: spacing.small },
+  panel: { ...cardShadow, backgroundColor: colors.paper, borderRadius: radius.panel, borderWidth: 1, borderColor: colors.softBorder, padding: spacing.medium, gap: spacing.small },
   title: { ...typography.section, color: colors.heading },
   description: { ...typography.caption, color: colors.muted },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small, paddingTop: spacing.small },
   option: {
-    minHeight: touchTarget, minWidth: touchTarget, flexDirection: 'row', alignItems: 'center',
-    gap: spacing.small, paddingHorizontal: spacing.medium, borderRadius: radius.control,
+    minHeight: touchTarget, flexGrow: 1, flexBasis: 88, flexDirection: 'row', alignItems: 'center',
+    gap: spacing.small, paddingHorizontal: spacing.small, paddingVertical: spacing.small, borderRadius: radius.control,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface,
   },
   checked: { backgroundColor: colors.tint, borderColor: colors.primary },
   pressed: { opacity: 0.8 },
   focused: { outlineColor: colors.primary, outlineWidth: 2, outlineStyle: 'solid', outlineOffset: 2 },
-  label: { ...typography.label, color: colors.heading },
+  label: { ...typography.label, color: colors.heading, flexShrink: 1 },
 }));

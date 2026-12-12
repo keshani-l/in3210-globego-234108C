@@ -6,6 +6,7 @@ import { createThemedStyles } from '../../shared/theme/ThemeProvider';
 import { cardShadow, radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import type { CountrySummary } from './countryData';
 import { formatCountryNumber } from './countryDiscovery';
+import { regionTone } from './countryTones';
 import { FlagImage } from './FlagImage';
 
 export function CountryCard({ country, onPress, action }: { country: CountrySummary; onPress: () => void; action?: ReactNode }) {
@@ -20,14 +21,16 @@ export function CountryCard({ country, onPress, action }: { country: CountrySumm
         onPress={onPress}
         style={({ pressed }) => [styles.country, pressed && styles.pressed]}
       >
-        <FlagImage name={country.name} uri={country.flagUrl} style={styles.flag} />
+        <View style={styles.flagMount}>
+          <FlagImage name={country.name} uri={country.flagUrl} style={styles.flag} />
+        </View>
         <View style={styles.copy}>
           <Text style={styles.title}>{country.name}</Text>
           <Text style={styles.caption}>{capital}</Text>
-          <Text style={styles.meta}>
-            {country.region ?? 'Region unavailable'}
-            {country.population !== undefined && ` · ${formatCountryNumber(country.population)} people`}
-          </Text>
+          <View style={styles.metadata}>
+            <Text style={[styles.region, { backgroundColor: colors[regionTone(country.region)] }]}>{country.region ?? 'Region unavailable'}</Text>
+            {country.population !== undefined && <Text style={styles.meta}>{formatCountryNumber(country.population)} people</Text>}
+          </View>
         </View>
         <Feather name="chevron-right" size={20} color={colors.primary} aria-hidden />
       </Pressable>
@@ -48,13 +51,16 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   country: {
     flex: 1, minWidth: 0, minHeight: touchTarget, flexDirection: 'row', alignItems: 'center',
-    gap: spacing.small, padding: spacing.medium, borderRadius: radius.panel,
+    gap: spacing.small, padding: spacing.small + spacing.tiny, borderRadius: radius.panel,
   },
-  action: { paddingRight: spacing.small },
+  action: { paddingHorizontal: spacing.small, borderLeftWidth: 1, borderStyle: 'dashed', borderColor: colors.softBorder },
   pressed: { backgroundColor: colors.tint },
-  flag: { width: 62, height: 48 },
+  flagMount: { padding: spacing.tiny, borderWidth: 1, borderColor: colors.softBorder, borderRadius: radius.control, backgroundColor: colors.paper },
+  flag: { width: 52, height: 42, borderRadius: spacing.small },
   copy: { flex: 1, minWidth: 0, gap: spacing.tiny },
-  title: { ...typography.label, color: colors.heading },
+  title: { ...typography.label, fontSize: 17, fontWeight: '700', color: colors.heading },
   caption: { ...typography.caption, color: colors.text },
-  meta: { ...typography.caption, color: colors.muted },
+  metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.small, rowGap: spacing.tiny },
+  region: { ...typography.caption, color: colors.heading, fontWeight: '600', borderRadius: radius.control, paddingHorizontal: spacing.small, flexShrink: 1 },
+  meta: { ...typography.caption, color: colors.muted, flexShrink: 1 },
 }));

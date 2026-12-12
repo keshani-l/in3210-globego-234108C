@@ -1,4 +1,5 @@
-import type { AppDispatch } from '../../app/store';
+import type { AppDispatch, RootState } from '../../app/store';
+import { selectTravelPlanningUnsaved } from '../travelPlanning/travelPlanningSlice';
 import { authApi } from './authApi';
 import { signedIn, signedOut } from './authSlice';
 import { getSessionExpiry } from './session';
@@ -18,9 +19,12 @@ export const restoreSession = () => async (dispatch: AppDispatch) => {
   }
 };
 
+export class UnsavedTravelPlansError extends Error {}
+
 let clearingSession: Promise<void> | undefined;
 
-export const endSession = (reason: 'logout' | 'expired') => async (dispatch: AppDispatch) => {
+export const endSession = (reason: 'logout' | 'expired') => async (dispatch: AppDispatch, getState: () => RootState) => {
+  if (reason === 'logout' && selectTravelPlanningUnsaved(getState())) throw new UnsavedTravelPlansError();
   clearingSession ??= clearSession().finally(() => { clearingSession = undefined; });
   try {
     await clearingSession;
@@ -29,5 +33,11 @@ export const endSession = (reason: 'logout' | 'expired') => async (dispatch: App
     // An expired token cannot pass the local restore check even if deletion fails.
   }
   dispatch(authApi.util.resetApiState());
-  dispatch(signedOut(reason === 'expired' ? 'Your session expired. Please sign in again.' : undefined));
+  let notice: string | undefined;
+  if (selectTravelPlanningUnsaved(getState())) {
+    notice = 'Keep GlobeGo open and sign in to the same account to recover unsaved travel plans.';
+  } else if (reason === 'expired') {
+    notice = 'Your session expired. Please sign in again.';
+  }
+  dispatch(signedOut(notice));
 };

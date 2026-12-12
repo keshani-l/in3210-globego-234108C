@@ -5,6 +5,7 @@ import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import { createThemedStyles } from '../../shared/theme/ThemeProvider';
 import { radius, spacing, touchTarget, typography } from '../../shared/theme/tokens';
 import { regions, type RegionFilter } from './countryDiscovery';
+import { regionTone } from './countryTones';
 
 export function CountrySearchBar({ search, onChange }: { search: string; onChange: (value: string) => void }) {
   const { colors, styles } = useStyles();
@@ -35,7 +36,7 @@ export function CountrySearchBar({ search, onChange }: { search: string; onChang
 }
 
 export function CountryRegionFilter({ region, onChange }: { region: RegionFilter; onChange: (value: RegionFilter) => void }) {
-  const { styles } = useStyles();
+  const { colors, styles } = useStyles();
   return (
     <View style={styles.chips}>
       {regions.map((value) => {
@@ -50,7 +51,7 @@ export function CountryRegionFilter({ region, onChange }: { region: RegionFilter
             accessibilityLabel={`Filter by ${value}`}
             {...selectionProps}
             onPress={() => onChange(value)}
-            style={[styles.chip, selected && styles.selected]}
+            style={({ pressed }) => [styles.chip, { backgroundColor: colors[regionTone(value)] }, selected && styles.selected, pressed && styles.pressed]}
           >
             <Text style={[styles.chipText, selected && styles.selectedText]}>{value}</Text>
           </Pressable>
@@ -62,17 +63,17 @@ export function CountryRegionFilter({ region, onChange }: { region: RegionFilter
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   search: {
-    minHeight: touchTarget,
+    minHeight: touchTarget + spacing.small,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.small,
     paddingLeft: spacing.medium,
-    backgroundColor: colors.input,
-    borderRadius: radius.control,
+    backgroundColor: colors.surface,
+    borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  focused: { borderColor: colors.primary },
+  focused: { borderColor: colors.primary, backgroundColor: colors.input },
   input: { ...typography.copy, flex: 1, minWidth: 0, minHeight: touchTarget, color: colors.heading, paddingRight: spacing.small },
   clear: { width: touchTarget, minHeight: touchTarget, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
@@ -81,13 +82,16 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     minWidth: touchTarget,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: radius.panel,
+    borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.softBorder,
     backgroundColor: colors.surface,
-    paddingHorizontal: spacing.medium,
+    paddingHorizontal: spacing.small + spacing.tiny,
+    paddingVertical: spacing.small,
+    maxWidth: '100%',
   },
+  pressed: { opacity: 0.78 },
   selected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { ...typography.label, color: colors.heading },
+  chipText: { ...typography.label, color: colors.heading, textAlign: 'center', flexShrink: 1 },
   selectedText: { color: colors.onPrimary },
 }));

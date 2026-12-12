@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { resolveAppearance, restoreAppearance, saveAppearance } from '../appearance';
 import { palettes } from '../tokens';
 
+jest.mock('react-native', () => ({ Platform: { OS: 'web' } }));
+
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
   setItem: jest.fn(),
@@ -81,10 +83,12 @@ test('keeps core text and control label contrasts at 4.5:1 or higher in both the
   for (const color of Object.values(palettes)) {
     const pairs = [
       [color.heading, color.background], [color.heading, color.surface],
-      [color.text, color.surface], [color.muted, color.background], [color.muted, color.input],
+      [color.text, color.surface], [color.heading, color.input], [color.muted, color.background], [color.muted, color.input],
       [color.onPrimary, color.primary], [color.primary, color.surface], [color.primary, color.tint],
-      [color.heroTitle, color.deepTeal], [color.heroText, color.deepTeal],
-      [color.danger, color.surface], [color.danger, color.dangerSurface], [color.heading, color.tint],
+      [color.coralInk, color.surface],
+      [color.heading, color.paper], [color.text, color.paper], [color.muted, color.paper],
+      [color.heading, color.coral], [color.heading, color.pink], [color.heading, color.yellow], [color.heading, color.lavender],
+      [color.text, color.lavender], [color.danger, color.surface], [color.danger, color.dangerSurface], [color.heading, color.tint],
     ];
     for (const [foreground, background] of pairs) {
       const levels = [luminance(foreground), luminance(background)];

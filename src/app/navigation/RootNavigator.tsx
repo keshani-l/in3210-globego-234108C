@@ -70,7 +70,7 @@ function HomeNavigator() {
           title: 'Country details',
           headerBackVisible: false,
           headerLeft: () => (
-            <Pressable accessibilityRole="button" accessibilityLabel="Back to Home" onPress={() => navigation.goBack()} style={styles.back}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => navigation.goBack()} style={styles.back}>
               <Feather name="arrow-left" size={22} color={colors.primary} />
             </Pressable>
           ),
@@ -90,7 +90,9 @@ function SignedInTabs() {
         tabBarAccessibilityLabel: tabs[route.name].label,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { minHeight: touchTarget },
+        tabBarStyle: { minHeight: touchTarget + spacing.small },
+        tabBarItemStyle: { minHeight: touchTarget },
+        tabBarLabelStyle: { fontWeight: '600' },
         tabBarIcon: ({ color, size }) => <Feather name={tabs[route.name].icon} size={size} color={color} />,
       })}
     >

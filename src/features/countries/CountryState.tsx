@@ -2,7 +2,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { createThemedStyles } from '../../shared/theme/ThemeProvider';
-import { radius, spacing, typography } from '../../shared/theme/tokens';
+import { cardShadow, radius, spacing, typography } from '../../shared/theme/tokens';
 import { Button, type FeatherName } from '../../shared/ui/controls';
 
 export function CountryLoading({ label }: { label: string }) {
@@ -28,7 +28,7 @@ export function CountryMessage({ title, description, icon, action, error }: Mess
   return (
     <View style={styles.panel}>
       <View aria-hidden style={[styles.icon, error && styles.errorIcon]}>
-        <Feather name={icon} size={24} color={error ? colors.danger : colors.primary} />
+        <Feather name={icon} size={24} color={error ? colors.danger : colors.heading} />
       </View>
       <Text accessibilityRole={error ? 'alert' : 'header'} style={styles.title}>{title}</Text>
       <Text style={styles.description}>{description}</Text>
@@ -39,16 +39,17 @@ export function CountryMessage({ title, description, icon, action, error }: Mess
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   panel: {
+    ...cardShadow,
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderColor: colors.softBorder,
     borderWidth: 1,
     borderRadius: radius.panel,
-    gap: spacing.small,
+    gap: spacing.medium,
     padding: spacing.large,
   },
-  icon: { width: 48, height: 48, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.tint },
+  icon: { width: 48, height: 48, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.yellow, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
   errorIcon: { backgroundColor: colors.dangerSurface },
   title: { ...typography.section, color: colors.heading, textAlign: 'center' },
-  description: { ...typography.copy, color: colors.text, textAlign: 'center' },
+  description: { ...typography.copy, color: colors.text, textAlign: 'center', maxWidth: 360 },
 }));

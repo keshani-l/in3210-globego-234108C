@@ -42,9 +42,10 @@ export const readCountryDetails = (id: string) => countryCodeSchema.safeParse(id
   : Promise.resolve(null);
 
 export function saveCountryList(entry: CacheEntry<CountrySummary[]>) {
-  return listSchema.safeParse(entry.data).success ? write(listKey, entry) : Promise.resolve();
+  return write(listKey, { ...entry, data: listSchema.parse(entry.data) });
 }
 
 export function saveCountryDetails(entry: CacheEntry<CountryDetails>) {
-  return countryDetailsSchema.safeParse(entry.data).success ? write(detailsKey(entry.data.id), entry) : Promise.resolve();
+  const data = countryDetailsSchema.parse(entry.data);
+  return write(detailsKey(data.id), { ...entry, data });
 }

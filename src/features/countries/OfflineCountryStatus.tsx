@@ -1,24 +1,41 @@
+import Feather from '@expo/vector-icons/Feather';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { ConnectionStatus } from '../../app/connectivity';
 import { createThemedStyles } from '../../shared/theme/ThemeProvider';
-import { spacing, typography } from '../../shared/theme/tokens';
-import { StatusMessage } from '../../shared/ui/controls';
+import { radius, spacing, typography } from '../../shared/theme/tokens';
+import { Button, StatusMessage } from '../../shared/ui/controls';
 
-export function OfflineCountryStatus({ status, hasData, updatedAt }: {
-  status: ConnectionStatus; hasData: boolean; updatedAt?: number;
+export function OfflineCountryStatus({ status, offlineMessage, updatedAt, refreshing, writeError, writePending, onRetryWrite }: {
+  status: ConnectionStatus;
+  offlineMessage: string;
+  updatedAt?: number;
+  refreshing?: boolean;
+  writeError?: boolean;
+  writePending?: boolean;
+  onRetryWrite?: () => void;
 }) {
-  const { styles } = useStyles();
-  if (status !== 'offline' && updatedAt === undefined) return null;
+  const { colors, styles } = useStyles();
+  if (status !== 'offline' && updatedAt === undefined && !writeError && !(status === 'online' && refreshing)) return null;
 
   return (
     <View style={styles.status}>
       {status === 'offline' && <StatusMessage
-        text={hasData ? 'You’re offline. Showing saved country information.' : 'You’re offline. Reconnect to download country information.'}
+        text={offlineMessage}
         icon="wifi-off"
       />}
+      {writeError && (
+        <>
+          <StatusMessage error text="The latest country information could not be saved for offline use." />
+          {onRetryWrite && <Button kind="secondary" label="Retry saving offline data" busy={writePending} onPress={onRetryWrite} />}
+        </>
+      )}
+      {status === 'online' && refreshing && <StatusMessage text="Refreshing country information…" icon="refresh-cw" />}
       {updatedAt !== undefined && (
-        <Text style={styles.timestamp}>Last updated {new Date(updatedAt).toLocaleString()}</Text>
+        <View style={styles.saved}>
+          <Feather name="clock" size={14} color={colors.muted} aria-hidden />
+          <Text style={styles.timestamp}>Last saved for offline use {new Date(updatedAt).toLocaleString()}</Text>
+        </View>
       )}
     </View>
   );
@@ -26,5 +43,6 @@ export function OfflineCountryStatus({ status, hasData, updatedAt }: {
 
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   status: { gap: spacing.small },
-  timestamp: { ...typography.caption, color: colors.muted },
+  saved: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, paddingHorizontal: spacing.small, paddingVertical: spacing.tiny, backgroundColor: colors.paper, borderRadius: radius.control },
+  timestamp: { ...typography.caption, color: colors.muted, flex: 1 },
 }));

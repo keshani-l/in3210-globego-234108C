@@ -2,6 +2,7 @@ import { expect, jest, test } from '@jest/globals';
 import type { ReactNode } from 'react';
 
 import { CountryRegionFilter } from '../CountryFilters';
+import { regions } from '../countryDiscovery';
 
 jest.mock('react-native', () => jest.requireActual('react-native-web'));
 jest.mock('@expo/vector-icons/Feather', () => () => null);
@@ -21,6 +22,9 @@ const { renderToStaticMarkup } = jest.requireActual<{
 
 test('announces the active region as pressed in the rendered web filter', () => {
   const html = renderToStaticMarkup(<CountryRegionFilter region="Asia" onChange={jest.fn()} />);
+  for (const region of regions) {
+    expect(html).toContain('aria-label="Filter by ' + region + '"');
+  }
   const asia = html.match(/<[^<>]+aria-label="Filter by Asia"[^<>]*>/)?.[0];
   const europe = html.match(/<[^<>]+aria-label="Filter by Europe"[^<>]*>/)?.[0];
 

@@ -21,7 +21,7 @@ export function FavouriteHeart({ country }: { country: FavouriteCountry }) {
       onPress={() => dispatch(toggleFavourite(country))}
       style={({ pressed }) => [styles.heart, saved && styles.saved, pressed && styles.pressed, !ready && styles.disabled]}
     >
-      <Feather name="heart" size={22} color={saved ? colors.onPrimary : colors.primary} />
+      <Feather name="heart" size={20} color={saved ? colors.danger : colors.primary} aria-hidden />
     </Pressable>
   );
 }
@@ -32,12 +32,12 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
     minHeight: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.control,
+    borderRadius: radius.pill,
     borderColor: colors.softBorder,
     borderWidth: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.tint,
   },
-  saved: { backgroundColor: colors.primary, borderColor: colors.primary },
-  pressed: { backgroundColor: colors.deepTeal },
+  saved: { backgroundColor: colors.dangerSurface, borderColor: colors.danger },
+  pressed: { opacity: 0.72 },
   disabled: { opacity: 0.45 },
 }));

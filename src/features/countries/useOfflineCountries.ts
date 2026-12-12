@@ -4,10 +4,11 @@ import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/store';
 import { selectSavedCountry } from '../favourites/favouritesSlice';
 import { useGetCountriesQuery, useGetCountryQuery } from './countriesApi';
-import { restoreCountryDetails } from './countryCacheSlice';
+import { persistCountryCache, restoreCountryDetails } from './countryCacheSlice';
 import { countryCodeSchema } from './countrySchemas';
 
 export function useOfflineCountryList() {
+  const dispatch = useAppDispatch();
   const cache = useAppSelector((state) => state.countryCache.list);
   const { status, pauseRequests } = useAppSelector((state) => state.connectivity);
   const ready = cache.status === 'ready';
@@ -15,7 +16,10 @@ export function useOfflineCountryList() {
   const query = useGetCountriesQuery(undefined, { skip: !ready || pauseRequests, refetchOnMountOrArgChange: true });
   return {
     data: cache.entry?.data,
-    updatedAt: cache.entry?.updatedAt,
+    updatedAt: cache.persistedAt,
+    cacheWriteError: cache.writeError,
+    cacheWritePending: Boolean(cache.writeRequestId),
+    retryCacheWrite: () => { void dispatch(persistCountryCache()); },
     status,
     pauseRequests,
     ready,
@@ -49,10 +53,14 @@ export function useOfflineCountryDetails(countryId: string) {
     fullDetails,
     hasFullDetails: fullDetails !== undefined || saved?.languages !== undefined,
     saved,
-    updatedAt: cache?.entry?.updatedAt,
+    updatedAt: cache?.persistedAt,
+    cacheWriteError: cache?.writeError,
+    cacheWritePending: Boolean(cache?.writeRequestId),
+    retryCacheWrite: () => { void dispatch(persistCountryCache(countryId)); },
     status,
     pauseRequests,
     ready,
+    isFetching: query.isFetching,
     isError: !pauseRequests && query.isError,
     notFound: !validCode || (!pauseRequests && query.currentData === null),
     refresh: query.isUninitialized || pauseRequests ? undefined : () => { void query.refetch(); },

@@ -87,6 +87,8 @@ export function parseCountryDetails(payload: unknown, countryId: string): Countr
   const response = detailResponse.safeParse(Array.isArray(payload) && payload.length === 1 ? payload[0] : payload);
   if (!response.success || response.data.cca3 !== countryId) return null;
   const country = response.data;
+  const { root, suffixes = [] } = country.idd ?? {};
+  const callingCodes = root && (suffixes.length ? suffixes.map((suffix) => root + suffix) : [root]);
 
   return {
     ...toSummary(country),
@@ -100,7 +102,7 @@ export function parseCountryDetails(payload: unknown, countryId: string): Countr
     timeZones: country.timezones,
     independent: country.independent,
     ...(country.borders !== undefined ? { borders: country.borders.filter((code) => /^[A-Z]{3}$/.test(code)) } : {}),
-    ...(country.idd?.root ? { callingCodes: country.idd.suffixes.map((suffix) => `${country.idd?.root ?? ''}${suffix}`) } : {}),
+    ...(callingCodes ? { callingCodes } : {}),
     ...(country.car?.side ? { drivingSide: country.car.side } : {}),
   };
 }

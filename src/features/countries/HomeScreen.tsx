@@ -7,6 +7,7 @@ import type { HomeRoutes } from '../../app/navigation/routes';
 import { useAppSelector } from '../../app/store';
 import { createThemedStyles } from '../../shared/theme/ThemeProvider';
 import { pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
+import { TravelStamp } from '../../shared/ui/TravelStamp';
 import { BrandMark } from '../../shared/ui/BrandMark';
 import { Button, StatusMessage } from '../../shared/ui/controls';
 import { FavouriteHeart } from '../favourites/FavouriteHeart';
@@ -23,7 +24,7 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<HomeRoutes, 'H
   const auth = useAppSelector((state) => state.auth);
   const [search, setSearch] = useState('');
   const [region, setRegion] = useState<RegionFilter>('All');
-  const { data, updatedAt, status, pauseRequests, ready, isFetching, isError, refresh } = useOfflineCountryList();
+  const { data, updatedAt, cacheWriteError, cacheWritePending, retryCacheWrite, status, pauseRequests, ready, isFetching, isError, refresh } = useOfflineCountryList();
   const countries = useMemo(() => filterCountries(data ?? [], search, region), [data, search, region]);
 
   if (auth.status !== 'signedIn') return null;
@@ -59,14 +60,17 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<HomeRoutes, 'H
               <View style={styles.brand}>
                 <BrandMark compact />
                 <Text style={styles.brandName}>GlobeGo</Text>
+                <Text style={styles.greeting}>Hello, {auth.user.firstName}</Text>
               </View>
-              <Text style={styles.greeting}>Hello, {auth.user.firstName}</Text>
-              <Text accessibilityRole="header" style={styles.title}>Explore the World</Text>
-              <Text style={styles.heroCopy}>Find your next destination by country, capital, or region.</Text>
+              <View style={styles.headline}>
+                <Text accessibilityRole="header" style={styles.title}>Where to next?</Text>
+                <TravelStamp icon="navigation" tone="coral" />
+              </View>
+              <Text style={styles.heroCopy}>Find a destination by country, capital, or region.</Text>
             </View>
-            <OfflineCountryStatus status={status} hasData={data !== undefined} updatedAt={updatedAt} />
             <CountrySearchBar search={search} onChange={setSearch} />
             <CountryRegionFilter region={region} onChange={setRegion} />
+            <OfflineCountryStatus status={status} offlineMessage={data ? 'Offline · Browsing saved countries.' : 'Offline · Connect to download the country list.'} updatedAt={updatedAt} refreshing={data !== undefined && isFetching} writeError={cacheWriteError} writePending={cacheWritePending} onRetryWrite={retryCacheWrite} />
             <FavouriteStorageNotice />
             {data !== undefined && (
               <>
@@ -113,13 +117,14 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   list: { flex: 1 },
   content: { width: '100%', maxWidth: pageMaxWidth, alignSelf: 'center', padding: spacing.medium },
   header: { gap: spacing.medium, paddingBottom: spacing.medium },
-  hero: { backgroundColor: colors.deepTeal, borderRadius: radius.panel, padding: spacing.large, gap: spacing.small },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, marginBottom: spacing.medium },
-  brandName: { ...typography.section, color: colors.heroTitle },
-  greeting: { ...typography.label, color: colors.heroText },
-  title: { ...typography.heading, color: colors.heroTitle },
-  heroCopy: { ...typography.copy, color: colors.heroText, maxWidth: 420 },
+  hero: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.softBorder, borderRadius: radius.panel, padding: spacing.medium, gap: spacing.small },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, flexWrap: 'wrap' },
+  brandName: { ...typography.label, color: colors.primary, flexShrink: 1 },
+  greeting: { ...typography.caption, color: colors.text, marginLeft: 'auto', flexShrink: 1 },
+  headline: { flexDirection: 'row', alignItems: 'center', gap: spacing.medium },
+  title: { ...typography.heading, color: colors.heading, flex: 1, minWidth: 0 },
+  heroCopy: { ...typography.caption, color: colors.text, maxWidth: 420 },
   results: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.small },
-  count: { ...typography.section, color: colors.heading },
+  count: { ...typography.label, color: colors.heading },
   gap: { height: spacing.small },
 }));

@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 import { store } from '../../../app/store';
+import { retryTravelPlanningWrite, saveTravelNote, selectTravelPlanningUnsaved } from '../../travelPlanning/travelPlanningSlice';
 import { authApi } from '../authApi';
-import { endSession, restoreSession } from '../sessionActions';
+import { signedIn } from '../authSlice';
+import { endSession, restoreSession, UnsavedTravelPlansError } from '../sessionActions';
 import { readSession, saveSession } from '../sessionStorage';
 
 jest.mock('react-native', () => ({ Platform: { OS: 'android' } }));
@@ -97,4 +100,66 @@ describe('session storage', () => {
     await store.dispatch(endSession('logout'));
     expect(store.getState().auth.status).toBe('signedOut');
   });
+});
+
+async function waitForPlanning(predicate: () => boolean) {
+  if (predicate()) return;
+  await new Promise<void>((resolve) => {
+    const unsubscribe = store.subscribe(() => {
+      if (predicate()) {
+        unsubscribe();
+        resolve();
+      }
+    });
+  });
+}
+
+test('blocks logout during a pending or failed travel-plan write until retry saves the change', async () => {
+  const token = makeToken(Math.floor(Date.now() / 1000) + 60);
+  jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify({ user, accessToken: token }));
+  await store.dispatch(restoreSession());
+  await waitForPlanning(() => store.getState().travelPlanning.status === 'ready');
+  let failWrite!: (error: Error) => void;
+  const write = new Promise<void>((_, reject) => { failWrite = reject; });
+  jest.mocked(AsyncStorage.setItem).mockReturnValueOnce(write);
+  store.dispatch(saveTravelNote({ code: 'LKA', text: 'Sigiriya' }));
+  await expect(store.dispatch(endSession('logout'))).rejects.toBeInstanceOf(UnsavedTravelPlansError);
+  failWrite(new Error('Storage full'));
+  await waitForPlanning(() => store.getState().travelPlanning.writeError);
+  await expect(store.dispatch(endSession('logout'))).rejects.toBeInstanceOf(UnsavedTravelPlansError);
+  expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+  expect(store.getState().travelPlanning.notes).toEqual({ LKA: 'Sigiriya' });
+
+  jest.mocked(AsyncStorage.setItem).mockResolvedValueOnce(undefined);
+  store.dispatch(retryTravelPlanningWrite());
+  await waitForPlanning(() => !selectTravelPlanningUnsaved(store.getState()));
+  await store.dispatch(endSession('logout'));
+  expect(store.getState().auth.status).toBe('signedOut');
+  expect(AsyncStorage.setItem).toHaveBeenLastCalledWith(
+    'globego.travel-planning.v1.1', JSON.stringify({ version: 1, visited: [], notes: { LKA: 'Sigiriya' } }),
+  );
+});
+
+test('recovers a failed write after expiry only for the original account', async () => {
+  const expiresAt = Date.now() + 60_000;
+  store.dispatch(signedIn({ user, expiresAt }));
+  await waitForPlanning(() => store.getState().travelPlanning.status === 'ready');
+  jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('Storage full'));
+  store.dispatch(saveTravelNote({ code: 'LKA', text: 'Original account only' }));
+  await waitForPlanning(() => store.getState().travelPlanning.writeError);
+  await store.dispatch(endSession('expired'));
+  expect(store.getState().auth).toMatchObject({ status: 'signedOut', notice: expect.stringContaining('same account') });
+
+  store.dispatch(signedIn({ user: { ...user, id: 2 }, expiresAt }));
+  await waitForPlanning(() => store.getState().travelPlanning.status === 'ready');
+  expect(store.getState().travelPlanning.notes).toEqual({});
+  await store.dispatch(endSession('logout'));
+
+  store.dispatch(signedIn({ user, expiresAt }));
+  await waitForPlanning(() => store.getState().travelPlanning.status === 'ready');
+  expect(store.getState().travelPlanning).toMatchObject({ notes: { LKA: 'Original account only' }, writeError: true });
+  jest.mocked(AsyncStorage.setItem).mockResolvedValueOnce(undefined);
+  store.dispatch(retryTravelPlanningWrite());
+  await waitForPlanning(() => !selectTravelPlanningUnsaved(store.getState()));
+  await store.dispatch(endSession('logout'));
 });

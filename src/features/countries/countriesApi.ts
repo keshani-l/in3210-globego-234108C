@@ -1,7 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
-import { countryDetailsReceived, countryListReceived } from './countryCacheSlice';
-import { saveCountryDetails, saveCountryList } from './countryCacheStorage';
+import { countryDetailsReceived, countryListReceived, persistCountryCache } from './countryCacheSlice';
 import { parseCountryDetails, parseCountryList, type CountryDetails, type CountrySummary } from './countryData';
 
 const listFields = 'cca3,name,capital,region,flags,population';
@@ -24,7 +23,7 @@ export const countriesApi = createApi({
         if (!api.signal.aborted) {
           const entry = { data: countries, updatedAt: Date.now() };
           api.dispatch(countryListReceived(entry));
-          void saveCountryList(entry).catch(() => {});
+          void api.dispatch(persistCountryCache());
         }
         return { data: countries };
       },
@@ -40,7 +39,7 @@ export const countriesApi = createApi({
         if (!api.signal.aborted) {
           const entry = { data: country, updatedAt: Date.now() };
           api.dispatch(countryDetailsReceived(entry));
-          void saveCountryDetails(entry).catch(() => {});
+          void api.dispatch(persistCountryCache(countryId));
         }
         return { data: country };
       },

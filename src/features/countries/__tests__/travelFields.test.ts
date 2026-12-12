@@ -23,6 +23,10 @@ describe('travel information from country details', () => {
     });
   });
 
+  test.each([[undefined], [[]], [[null, ' ']]])('uses the root when no usable suffix exists (%j)', (suffixes) => {
+    expect(parseCountryDetails({ ...base, idd: { root: '+94', suffixes } }, 'LKA')?.callingCodes).toEqual(['+94']);
+  });
+
   test('keeps older cached responses valid when travel fields are absent', () => {
     const result = parseCountryDetails(base, 'LKA');
     expect(result?.borders).toBeUndefined();

@@ -13,14 +13,14 @@ type ButtonProps = {
   icon?: FeatherName;
   busy?: boolean;
   disabled?: boolean;
-  kind?: 'primary' | 'secondary' | 'quiet';
+  kind?: 'primary' | 'secondary' | 'quiet' | 'danger';
 };
 
 export function Button({ label, onPress, icon, busy = false, disabled = false, kind = 'primary' }: ButtonProps) {
   const { colors, styles } = useStyles();
   const [focused, setFocused] = useState(false);
   const primary = kind === 'primary';
-  const foreground = primary ? colors.onPrimary : colors.primary;
+  const foreground = primary ? colors.onPrimary : kind === 'danger' ? colors.danger : colors.primary;
   return (
     <Pressable
       accessibilityRole="button"
@@ -31,12 +31,12 @@ export function Button({ label, onPress, icon, busy = false, disabled = false, k
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={({ pressed }) => [
-        styles.button, kind === 'quiet' ? styles.quiet : primary ? styles.primary : styles.secondary, pressed && styles.pressed,
+        styles.button, styles[kind], pressed && styles.pressed,
         disabled && styles.disabled, focused && styles.focused,
       ]}
     >
       {busy ? <ActivityIndicator color={foreground} /> : icon && <Feather name={icon} size={18} color={foreground} aria-hidden />}
-      <Text style={[typography.label, { color: foreground }]}>{label}</Text>
+      <Text style={[styles.buttonLabel, { color: foreground }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -48,7 +48,7 @@ export function StatusMessage({ text, error = false, icon }: { text: string; err
     <View
       accessibilityRole={error ? 'alert' : undefined}
       accessibilityLiveRegion={error ? 'assertive' : 'polite'}
-      style={[styles.notice, { backgroundColor: error ? colors.dangerSurface : colors.tint }]}
+      style={[styles.notice, { backgroundColor: error ? colors.dangerSurface : icon === 'wifi-off' ? colors.yellow : colors.tint }]}
     >
       <Feather name={icon ?? (error ? 'alert-circle' : 'info')} size={18} color={foreground} aria-hidden />
       <Text style={[styles.noticeText, { color: foreground }]}>{text}</Text>
@@ -59,7 +59,9 @@ export function StatusMessage({ text, error = false, icon }: { text: string; err
 const useStyles = createThemedStyles((colors) => StyleSheet.create({
   button: {
     minHeight: touchTarget,
-    borderRadius: radius.control,
+    minWidth: touchTarget,
+    maxWidth: '100%',
+    borderRadius: radius.pill,
     paddingHorizontal: spacing.medium,
     paddingVertical: spacing.small,
     flexDirection: 'row',
@@ -70,9 +72,11 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
   quiet: { backgroundColor: colors.tint },
+  danger: { backgroundColor: colors.dangerSurface, borderWidth: 1, borderColor: colors.danger },
+  buttonLabel: { ...typography.label, flexShrink: 1, textAlign: 'center' },
   pressed: { opacity: 0.78 },
   disabled: { opacity: 0.5 },
   focused: { outlineColor: colors.primary, outlineWidth: 2, outlineStyle: 'solid', outlineOffset: 2 },
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.small, padding: spacing.medium, borderRadius: radius.control },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.small, paddingVertical: spacing.small, paddingHorizontal: spacing.medium, borderRadius: radius.control },
   noticeText: { ...typography.caption, flex: 1 },
 }));

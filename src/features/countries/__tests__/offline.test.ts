@@ -6,7 +6,7 @@ import { connectionStatus, connectivityChanged, connectivityReducer } from '../.
 import { signedIn } from '../../auth/authSlice';
 import { favouritesReducer, restoredFavourites, selectIsFavourite, toggleFavourite } from '../../favourites/favouritesSlice';
 import { countriesApi } from '../countriesApi';
-import { countryCacheReducer, restoreCountryDetails, restoreCountryList } from '../countryCacheSlice';
+import { countryCacheReducer, persistCountryCache, restoreCountryDetails, restoreCountryList } from '../countryCacheSlice';
 import { readCountryDetails, readCountryList, saveCountryDetails, saveCountryList } from '../countryCacheStorage';
 import { filterCountries } from '../countryDiscovery';
 
@@ -75,14 +75,15 @@ test('leaves the last good list and details intact after network and invalid res
   const list = await store.dispatch(countriesApi.endpoints.getCountries.initiate(undefined, { subscribe: false }));
   const detail = await store.dispatch(countriesApi.endpoints.getCountry.initiate('LKA', { subscribe: false }));
   expect(list.isSuccess && detail.isSuccess).toBe(true);
-  const snapshot = store.getState().countryCache;
+  const { list: cachedList, details: cachedDetails } = store.getState().countryCache;
   const storedList = await readCountryList();
   const storedDetails = await readCountryDetails('LKA');
   await store.dispatch(countriesApi.endpoints.getCountries.initiate(undefined, { subscribe: false, forceRefetch: true }));
   await store.dispatch(countriesApi.endpoints.getCountry.initiate('LKA', { subscribe: false, forceRefetch: true }));
   await store.dispatch(countriesApi.endpoints.getCountry.initiate('LKA', { subscribe: false, forceRefetch: true }));
   expect(fetch).toHaveBeenCalledTimes(5);
-  expect(store.getState().countryCache).toBe(snapshot);
+  expect(store.getState().countryCache.list.entry).toBe(cachedList.entry);
+  expect(store.getState().countryCache.details.LKA?.entry).toBe(cachedDetails.LKA?.entry);
   await expect(readCountryList()).resolves.toEqual(storedList);
   await expect(readCountryDetails('LKA')).resolves.toEqual(storedDetails);
   store.dispatch(countriesApi.util.resetApiState());
@@ -123,4 +124,42 @@ test('pauses requests on confirmed disconnect and unpauses once on confirmed rec
   expect(reconnected).toEqual({ status: 'online', pauseRequests: false });
   report(true);
   expect(store.getState().connectivity).toBe(reconnected);
+});
+
+test.each(['list', 'details'] as const)('keeps %s usable after a write failure and retries on disk only', async (kind) => {
+  const store = makeStore();
+  const isList = kind === 'list';
+  const id = isList ? undefined : 'LKA';
+  if (isList) {
+    await saveCountryList({ data: [france], updatedAt });
+    await store.dispatch(restoreCountryList());
+  } else {
+    await saveCountryDetails({ data: details, updatedAt });
+    await store.dispatch(restoreCountryDetails('LKA'));
+  }
+  const select = () => isList ? store.getState().countryCache.list : store.getState().countryCache.details.LKA;
+  const read = () => isList ? readCountryList() : readCountryDetails('LKA');
+  const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(isList ? [apiRow] : apiRow));
+  jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('Storage full'));
+  const failed = new Promise<void>((resolve) => {
+    const unsubscribe = store.subscribe(() => {
+      if (select()?.writeError) { unsubscribe(); resolve(); }
+    });
+  });
+  const result = isList
+    ? await store.dispatch(countriesApi.endpoints.getCountries.initiate(undefined, { subscribe: false }))
+    : await store.dispatch(countriesApi.endpoints.getCountry.initiate('LKA', { subscribe: false }));
+  expect(result.isSuccess).toBe(true);
+  await failed;
+  expect(select()?.entry?.updatedAt).toBeGreaterThan(updatedAt);
+  expect(select()?.persistedAt).toBe(updatedAt);
+  expect((await read())?.updatedAt).toBe(updatedAt);
+
+  store.dispatch(connectivityChanged('offline'));
+  await store.dispatch(persistCountryCache(id)).unwrap();
+  expect(select()?.writeError).toBeUndefined();
+  expect(select()?.persistedAt).toBe(select()?.entry?.updatedAt);
+  expect(await read()).toEqual(select()?.entry);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  store.dispatch(countriesApi.util.resetApiState());
 });

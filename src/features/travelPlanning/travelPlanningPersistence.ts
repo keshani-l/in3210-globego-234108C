@@ -4,12 +4,14 @@ import {
   failedTravelPlanningRestore, restoredTravelPlanning, retryTravelPlanningWrite,
   settledTravelPlanningWrite, type TravelPlanningState,
 } from './travelPlanningSlice';
-import { loadTravelPlanning, saveTravelPlanning } from './travelPlanningStorage';
+import { loadTravelPlanning, saveTravelPlanning, type SavedTravelPlanning } from './travelPlanningStorage';
 
 type State = { travelPlanning: TravelPlanningState };
 
 export function createTravelPlanningPersistence() {
   const listener = createListenerMiddleware<State>();
+  // Keep submitted changes through forced sign-out while this process lives.
+  const unsavedByOwner = new Map<number, SavedTravelPlanning>();
   const pendingWrites = new Map<number, Promise<void>>();
 
   listener.startListening({
@@ -22,8 +24,13 @@ export function createTravelPlanningPersistence() {
       if (ownerId === null) return;
       try {
         await pendingWrites.get(ownerId);
-        const saved = await loadTravelPlanning(ownerId);
-        api.dispatch(restoredTravelPlanning({ session, ...saved }));
+        const unsaved = unsavedByOwner.get(ownerId);
+        if (unsaved) {
+          api.dispatch(restoredTravelPlanning({ session, ...unsaved, recovered: false, unsaved: true }));
+        } else {
+          const saved = await loadTravelPlanning(ownerId);
+          api.dispatch(restoredTravelPlanning({ session, ...saved }));
+        }
       } catch {
         api.dispatch(failedTravelPlanningRestore(session));
       }
@@ -42,11 +49,14 @@ export function createTravelPlanningPersistence() {
     effect: async (_, api) => {
       const { ownerId, session, revision, visited, notes } = api.getState().travelPlanning;
       if (ownerId === null) return;
+      const snapshot = { visited, notes };
+      unsavedByOwner.set(ownerId, snapshot);
       const previousWrite = pendingWrites.get(ownerId) ?? Promise.resolve();
       const write = previousWrite.catch(() => {}).then(async () => {
         let failed = false;
         try {
-          await saveTravelPlanning(ownerId, { visited, notes });
+          await saveTravelPlanning(ownerId, snapshot);
+          if (unsavedByOwner.get(ownerId) === snapshot) unsavedByOwner.delete(ownerId);
         } catch {
           failed = true;
         }

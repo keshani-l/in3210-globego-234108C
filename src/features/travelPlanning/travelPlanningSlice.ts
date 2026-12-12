@@ -10,6 +10,7 @@ type TravelPlanningState = {
   visited: string[];
   notes: Record<string, string>;
   revision: number;
+  persistedRevision: number;
   writeError: boolean;
   recovered: boolean;
 };
@@ -19,7 +20,7 @@ const validCode = (code: string) => /^[A-Z]{3}$/.test(code);
 function initialState(session = 0, ownerId: number | null = null): TravelPlanningState {
   return {
     ownerId, session, status: ownerId === null ? 'idle' : 'loading',
-    visited: [], notes: {}, revision: 0, writeError: false, recovered: false,
+    visited: [], notes: {}, revision: 0, persistedRevision: 0, writeError: false, recovered: false,
   };
 }
 
@@ -43,13 +44,17 @@ const slice = createSlice({
       state.revision++;
     },
     restoredTravelPlanning(state, { payload }: PayloadAction<{
-      session: number; visited: string[]; notes: Record<string, string>; recovered: boolean;
+      session: number; visited: string[]; notes: Record<string, string>; recovered: boolean; unsaved?: boolean;
     }>) {
       if (state.status !== 'loading' || state.session !== payload.session) return;
       state.visited = payload.visited;
       state.notes = payload.notes;
       state.recovered = payload.recovered;
       state.status = 'ready';
+      if (payload.unsaved) {
+        state.revision = 1;
+        state.writeError = true;
+      }
     },
     failedTravelPlanningRestore(state, { payload }: PayloadAction<number>) {
       if (state.status === 'loading' && state.session === payload) state.status = 'loadError';
@@ -62,7 +67,10 @@ const slice = createSlice({
     }>) {
       if (state.session !== payload.session || state.revision !== payload.revision) return;
       state.writeError = payload.failed;
-      if (!payload.failed) state.recovered = false;
+      if (!payload.failed) {
+        state.persistedRevision = payload.revision;
+        state.recovered = false;
+      }
     },
     retryTravelPlanningWrite(state) {
       if (state.status === 'ready') state.writeError = false;
@@ -82,3 +90,6 @@ export const {
 export const travelPlanningReducer = slice.reducer;
 export type { TravelPlanningState };
 export const selectTravelPlanning = (state: { travelPlanning: TravelPlanningState }) => state.travelPlanning;
+
+export const selectTravelPlanningUnsaved = (state: { travelPlanning: TravelPlanningState }) =>
+  state.travelPlanning.revision !== state.travelPlanning.persistedRevision;
