@@ -10,6 +10,7 @@ import { createThemedStyles } from '../../shared/theme/ThemeProvider';
 import { cardShadow, pageMaxWidth, radius, spacing, typography } from '../../shared/theme/tokens';
 import { Button, StatusMessage, type FeatherName } from '../../shared/ui/controls';
 import { FavouriteStorageNotice } from '../favourites/FavouriteStorageNotice';
+import { TravelPlanningPanel } from '../travelPlanning/TravelPlanningPanel';
 import { captureFavouriteDetails, toggleFavourite, type FavouriteCountry } from '../favourites/favouritesSlice';
 import { formatCountryNumber } from './countryDiscovery';
 import { CountryLoading, CountryMessage } from './CountryState';
@@ -72,6 +73,7 @@ export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoute
               onPress={() => dispatch(toggleFavourite(snapshot))}
             />
             {(isError || notFound) && refresh && <Button kind="secondary" label="Retry" onPress={refresh} />}
+            <TravelPlanningPanel code={countryId} />
           </DetailsContent>
         ) : notFound ? (
           <CountryMessage icon="map-pin" title="Country not found" description="Go back to Home to choose another country." />
