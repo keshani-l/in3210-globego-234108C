@@ -7,9 +7,12 @@ import { countriesApi } from '../features/countries/countriesApi';
 import { countryCacheReducer } from '../features/countries/countryCacheSlice';
 import { createFavouritesPersistence } from '../features/favourites/favouritesPersistence';
 import { favouritesReducer } from '../features/favourites/favouritesSlice';
+import { createTravelPlanningPersistence } from '../features/travelPlanning/travelPlanningPersistence';
+import { travelPlanningReducer } from '../features/travelPlanning/travelPlanningSlice';
 import { connectivityReducer } from './connectivity';
 
 const favouritesPersistence = createFavouritesPersistence();
+const travelPlanningPersistence = createTravelPlanningPersistence();
 
 export const store = configureStore({
   reducer: {
@@ -19,9 +22,10 @@ export const store = configureStore({
     countryCache: countryCacheReducer,
     connectivity: connectivityReducer,
     favourites: favouritesReducer,
+    travelPlanning: travelPlanningReducer,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware()
-    .prepend(favouritesPersistence.middleware)
+    .prepend(favouritesPersistence.middleware, travelPlanningPersistence.middleware)
     .concat(authApi.middleware, countriesApi.middleware),
 });
 
