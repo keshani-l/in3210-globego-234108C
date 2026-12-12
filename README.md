@@ -4,7 +4,7 @@
 
 GlobeGo is a travel and country discovery app for the **IN3210 Mobile Applications Development** assignment at the **University of Moratuwa, Faculty of Information Technology**. Index number **234108C**.
 
-The app helps users explore countries by name, capital or region, learn more about a destination, and build a personal travel wishlist. The compulsory **offline-first** feature keeps previously downloaded information and favourites usable during a disconnect. **Persistent dark mode** is the bonus feature.
+The app helps users explore countries by name, capital or region, learn more about a destination, and build a personal travel wishlist. For index **234108C**, the last numeric digit (**8**) assigns **Travel & Countries** and the second-last (**0**) assigns the **Offline-first** twist. Previously downloaded countries and saved favourites remain usable without internet, the app shows an offline banner, and country data refreshes on reconnection. **Persistent dark mode** is the selected bonus.
 
 ## Main features
 
@@ -46,18 +46,18 @@ DummyJSON simulates registration and returns a successful response without creat
 
 ## Screenshots
 
-Captured from the running Expo web app in a **390 × 844 Chrome mobile viewport**. The country and sign-in data came from the live demo services. The offline screenshot uses Chrome network emulation.
+Captured from the current Expo web app at **390 × 844** in Chrome. The screenshots use controlled sign-in and country data. The offline screenshot shows the app after a simulated disconnect.
 
 ### Sign-in and discovery
 
 <p>
   <img src="docs/screenshots/login.png" alt="Login with empty username and password fields" width="245">
   <img src="docs/screenshots/home.png" alt="Home country cards with search and region controls" width="245">
-  <img src="docs/screenshots/country-details.png" alt="Sri Lanka country details" width="245">
+  <img src="docs/screenshots/country-details.png" alt="France country details" width="245">
 </p>
 
 <p>
-  <img src="docs/screenshots/favourites.png" alt="Favourites with Japan and Sri Lanka saved" width="245">
+  <img src="docs/screenshots/favourites.png" alt="Favourites with France saved and the wishlist statistics" width="245">
   <img src="docs/screenshots/offline-mode.png" alt="Offline banner above cached country information" width="245">
 </p>
 
@@ -65,14 +65,14 @@ Captured from the running Expo web app in a **390 × 844 Chrome mobile viewport*
 
 <p>
   <img src="docs/screenshots/registration.png" alt="Demo registration form" width="245">
-  <img src="docs/screenshots/profile.png" alt="Profile screen for the public demo account" width="245">
-  <img src="docs/screenshots/search-and-filter.png" alt="Asia region and Kotte search showing Sri Lanka" width="245">
+  <img src="docs/screenshots/profile.png" alt="Profile screen for the browser test account" width="245">
+  <img src="docs/screenshots/search-and-filter.png" alt="Combined name search and region filter showing an empty result" width="245">
 </p>
 
 <p>
   <img src="docs/screenshots/appearance-settings.png" alt="Appearance settings showing Light, Dark and System options" width="245">
   <img src="docs/screenshots/dark-mode-home.png" alt="Home country cards in dark mode" width="245">
-  <img src="docs/screenshots/dark-mode-details.png" alt="Sri Lanka country details in dark mode" width="245">
+  <img src="docs/screenshots/dark-mode-details.png" alt="France country details in dark mode" width="245">
 </p>
 
 ## Architecture
@@ -124,7 +124,7 @@ Favourites use the three-letter country code to prevent duplicates. A Redux list
 
 ### Offline-first browsing
 
-Home restores the last valid list from AsyncStorage. Details restores a record for its country code and can fall back to a saved favourite or a list summary. A confirmed disconnect pauses country requests. Search, filters and favourites edits continue to use local data. On reconnect, Home and the visible Details screen request fresh data. Failed requests preserve the last good records.
+Home restores the last valid list from AsyncStorage. Details restores a record for its country code and can fall back to a saved favourite or a list summary. A confirmed disconnect pauses country requests. Search, filters and favourites edits continue to use local data. On reconnect, Home and the visible Details screen request fresh data. Failed requests preserve the last good records. The status banner explains whether a detail view has saved details or only a summary. The timestamp represents the last successful local save. When a cache write fails, Retry saves the current data locally and can be used while offline.
 
 To see this in Chrome, sign in online, let Home load, and open Sri Lanka Details once. With the tab open, set DevTools Network to **Offline**, then use **Asia** and search for **Kotte**. Open the saved details, edit favourites, and return to **Online** to see the banner clear and the data refresh.
 
@@ -134,15 +134,11 @@ To see this in Chrome, sign in online, let Home load, and open Sri Lanka Details
 
 ## Key Decisions
 
-> **Student review required before submission.** These are AI-assisted notes based on the implementation. Rewrite the decisions in your own words and add the reasoning or trade-offs you personally considered.
-
-| Decision | Notes to review | Source |
-| --- | --- | --- |
-| Use RTK Query for the two APIs | The API slices centralize request lifecycles and support deduplication. A separate disk cache provides data after a restart or during a disconnect. | [Store](src/app/store.ts) · [Country requests](src/features/countries/countriesApi.ts) |
-| Use SecureStore and AsyncStorage for different data | Native SecureStore holds the access token and profile. AsyncStorage holds country records, favourites and the appearance preference. Web sessions live in memory. | [Session storage](src/features/auth/sessionStorage.ts) · [Favourites storage](src/features/favourites/favouritesStorage.ts) |
-| Pass only a country ID to Details | A small, typed route parameter works from either tab. The ID identifies both the saved record and the independent details request. | [Route types](src/app/navigation/routes.ts) · [Offline hooks](src/features/countries/useOfflineCountries.ts) |
-| Keep the last valid country response | Invalid responses and network errors leave the saved list and details intact, so users can continue to browse the information they already have. | [Country requests](src/features/countries/countriesApi.ts) · [Cache storage](src/features/countries/countryCacheStorage.ts) |
-| Use the Countrydrop v3.1 mirror | The mirror provides the legacy list and code endpoints used by the app. The trade-off is that figures come from a dataset snapshot. | [Country requests](src/features/countries/countriesApi.ts) · [Countrydrop API reference](https://plainworkdigital.com/d20261017a29/api-reference) |
+1. **I use Redux Toolkit and RTK Query to manage API requests.** The app needs to show loading, success, and error states for both authentication and country requests. Putting request logic in API slices lets the screens focus on showing the result. [Redux store](src/app/store.ts)
+2. **I save the last valid country data so GlobeGo works offline.** Home can show the saved list as soon as it is restored from AsyncStorage. If a refresh fails, the app keeps that copy. When the connection comes back, the list refreshes automatically. [Offline hooks](src/features/countries/useOfflineCountries.ts)
+3. **I store the session and favourites separately.** SecureStore protects the native session, including the token. AsyncStorage holds the country cache and favourites, with favourites stored under the signed-in user's ID so each account has its own list. [Session storage](src/features/auth/sessionStorage.ts) · [Favourites storage](src/features/favourites/favouritesStorage.ts)
+4. **I pass only the country code to Details.** Home and Favourites can open the same screen with the same typed parameter. Details uses the code to look for saved information and fetch the full record when connected. [Route types](src/app/navigation/routes.ts)
+5. **I use the Countrydrop v3.1 mirror for country information.** Its list and country-code endpoints let the app request summary fields on Home and extra fields on Details. The trade-off is that the mirror serves a snapshot, so figures such as population may be older. [Country requests](src/features/countries/countriesApi.ts)
 
 ## Testing
 
@@ -152,34 +148,30 @@ npm run lint
 npm test
 ```
 
-TypeScript and ESLint passed. **44 Jest tests across seven suites passed.** Chrome verified the main user flows with live demo services and used controlled responses to test offline recovery, failed requests and session expiry. Expo exported bundles for web, Android and iOS during final QA. [Testing results and device instructions](TESTING.md) · [AI assistance record](AI_USAGE.md)
+On 12 December 2026, TypeScript, ESLint and **58 Jest tests across 10 suites** passed on the current branch. Chrome checks use controlled API responses and simulated connectivity. The student also reported passing the phone checks for session and favourite restoration, offline browsing, and automatic refresh after reconnecting. [Testing results and device instructions](TESTING.md) · [AI assistance record](AI_USAGE.md)
 
 ## Travel-planning enhancements (development branch)
 
 The `feat/travel-planning` branch adds optional features beyond the IN3210 assignment's required offline-first discovery flow:
 
-- **Visited countries:** mark and unmark a destination as visited from Country Details.
+- **Visited countries:** mark and unmark a destination from Country Details, then open the **Visited countries** card in Favourites to browse your visits.
 - **Personal travel notes:** add, edit or delete a 500-character note for each country.
 - **Offline persistence:** visited country codes and notes are saved in a versioned AsyncStorage record scoped to the signed-in user's ID. These are not authentication credentials.
 - **Wishlist statistics:** count saved countries, saved regions and visited countries.
 - **Richer Country Details:** display calling codes and driving side when the API provides them; open neighbouring countries through typed country-code navigation.
 
-**Important:** These features are under development and have not yet passed device testing or the project's full lint/typecheck/Jest checks. The original `main` branch remains the tested GlobeGo submission candidate. Existing country information is still stored separately from user-specific travel plans, and the API can return incomplete or snapshot-based information.
+### Native demo checklist
 
-### Verify before merging
-
-1. Switch to `feat/travel-planning` and run `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test` and `npm.cmd run web`.
-2. Sign in as a demo user, open Sri Lanka, mark it visited and save a note.
-3. Reload the app, sign in again if using web, and confirm the saved note and visit are restored.
-4. Repeat offline with a previously loaded country. Reconnect and confirm no local edits disappear.
-5. Sign in with another demo account to confirm the previous account's notes and visits are not exposed.
-6. Check calling codes, driving side and neighbouring-country navigation on countries with those fields.
-7. Repeat on a native Android device and update the README screenshots and TESTING.md with real results.
+1. Open the current build on a device and sign in with a demo account. Confirm Home loads from the live API.
+2. Open a country, add it to Favourites, restart the app and verify the saved session and favourite.
+3. Disconnect the device, open Home and Favourites, and verify the offline banner and cached content. Reconnect and observe the automatic refresh.
+4. If including the optional travel journal in the demo, sign in as a demo user, open Sri Lanka, mark it visited and save a note.
+5. Reload and verify the note and visit return for the original account. Verify a second account cannot see them.
 
 ## Known limitations
 
 - DummyJSON registration is simulated. Countrydrop serves a snapshot, so figures can differ from current estimates.
 - The first country download requires internet. The cache stores flag URLs, so remote images may be unavailable offline and show a fallback.
 - A browser refresh or close ends the web session. Android and iOS can restore only a valid, unexpired saved session.
-- Native runtime tests, including SecureStore restoration, offline cold start and the pull-to-refresh gesture, remain pending.
+- Native offline cold start and the pull-to-refresh gesture were outside the reported phone checks.
 - Expo 58.0.26 is installed and the compatibility check recommends `~58.1.0`. The last full npm audit reported 20 moderate findings, including three in the production dependency tree, and zero high or critical findings. [Dependency results](TESTING.md#build-and-dependency-checks)

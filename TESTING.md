@@ -1,5 +1,22 @@
 # GlobeGo Phase 7 testing report
 
+## Current branch verification - 12 December 2026
+
+- TypeScript and ESLint passed. Jest passed all 58 tests across 10 suites.
+- Chrome with controlled API responses verified authentication, search and filtering, Details and neighbour navigation, favourites, visited countries, travel notes, and appearance. Layout checks covered 360, 390, 412 and 1024 px widths.
+- With simulated connectivity changes, the app displayed the offline banner, retried a failed country-cache write without fetching, and sent a new country list request automatically after reconnection. The offline banner cleared on reconnection.
+- The refreshed README screenshots use the current browser UI and fixture data. The earlier results below are historical.
+
+### Student phone smoke test
+
+The student reported that all three checks passed on their phone. The device model and OS version were not recorded.
+
+| Check | Reported result |
+| --- | --- |
+| Close and reopen the app | The session and saved favourite were restored. |
+| Disable Wi-Fi and mobile data | The Offline banner appeared. Home and Favourites remained browsable. |
+| Reconnect | The banner cleared and the last-saved timestamp updated automatically. |
+
 **Date** 1 December 2026
 
 **Project** GlobeGo, IN3210 Mobile Applications Development, 234108C
