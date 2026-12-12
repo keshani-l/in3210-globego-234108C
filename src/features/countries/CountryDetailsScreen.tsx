@@ -41,7 +41,7 @@ function InfoRow({ label, value }: { label: string; value?: string }) {
   );
 }
 
-export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoutes, 'CountryDetails'>) {
+export function CountryDetailsScreen({ route, navigation }: NativeStackScreenProps<HomeRoutes, 'CountryDetails'>) {
   const { styles } = useStyles();
   const { countryId } = route.params;
   const { country: snapshot, fullDetails, hasFullDetails, saved, updatedAt, status, pauseRequests, ready, isError, notFound, refresh } =
@@ -62,7 +62,7 @@ export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoute
           <StatusMessage text="Couldn’t refresh country details. Showing saved information." error />
         )}
         {snapshot ? (
-          <DetailsContent country={snapshot}>
+          <DetailsContent country={snapshot} onOpenNeighbour={(code) => navigation.push('CountryDetails', { countryId: code })}>
             {!hasFullDetails && <StatusMessage text="Only a country summary is available. Missing details are marked as unavailable." />}
             <Button
               label={favouritesStatus === 'loading' ? 'Restoring favourites…' : saved ? 'Remove from Favourites' : 'Add to Favourites'}
@@ -91,7 +91,7 @@ export function CountryDetailsScreen({ route }: NativeStackScreenProps<HomeRoute
   );
 }
 
-function DetailsContent({ country, children }: PropsWithChildren<{ country: FavouriteCountry }>) {
+function DetailsContent({ country, onOpenNeighbour, children }: PropsWithChildren<{ country: FavouriteCountry; onOpenNeighbour: (code: string) => void }>) {
   const { styles } = useStyles();
   return (
     <>
@@ -120,7 +120,19 @@ function DetailsContent({ country, children }: PropsWithChildren<{ country: Favo
           [name, code, symbol ? `(${symbol})` : undefined].filter(Boolean).join(' '),
         ).join(', ')} />
         <InfoRow label="Time zones" value={country.timeZones?.join(', ')} />
+        <InfoRow label="International calling codes" value={country.callingCodes?.join(', ')} />
+        <InfoRow label="Driving side" value={country.drivingSide ? `${country.drivingSide[0].toUpperCase()}${country.drivingSide.slice(1)}` : undefined} />
       </CountryInfoCard>
+      {country.borders && country.borders.length > 0 ? (
+        <CountryInfoCard title="Neighbouring countries" icon="map">
+          <Text style={styles.value}>Select a country code to explore its details.</Text>
+          <View style={styles.neighbours}>
+            {country.borders.map((code) => (
+              <Button key={code} kind="secondary" icon="arrow-right" label={code} onPress={() => onOpenNeighbour(code)} />
+            ))}
+          </View>
+        </CountryInfoCard>
+      ) : null}
     </>
   );
 }
@@ -145,6 +157,7 @@ const useStyles = createThemedStyles((colors) => StyleSheet.create({
   cardTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.small },
   section: { ...typography.section, color: colors.heading, flex: 1 },
   row: { gap: spacing.tiny, borderTopColor: colors.softBorder, borderTopWidth: 1, paddingTop: spacing.small },
+  neighbours: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
   label: { ...typography.label, color: colors.heading },
   value: { ...typography.copy, color: colors.text },
 }));
