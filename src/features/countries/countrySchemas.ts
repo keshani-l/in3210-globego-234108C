@@ -19,6 +19,9 @@ const detailFields = {
   currencies: z.array(z.object({ code: text, name: text.optional(), symbol: text.optional() })),
   timeZones: z.array(text),
   independent: z.boolean().optional(),
+  borders: z.array(countryCodeSchema).optional(),
+  callingCodes: z.array(text).optional(),
+  drivingSide: z.enum(['left', 'right']).optional(),
 };
 
 export const countryDetailsSchema = countrySummarySchema.extend(detailFields);
