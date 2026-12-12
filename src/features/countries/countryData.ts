@@ -27,7 +27,7 @@ const detailResponse = countryResponse.extend({
   currencies: z.record(z.string(), z.unknown()).optional().catch(undefined),
   timezones: textList,
   independent: z.boolean().optional().catch(undefined),
-  borders: textList,
+  borders: z.array(z.string().regex(/^[A-Z]{3}$/)).optional().catch(undefined),
   idd: z.object({ root: optionalText, suffixes: textList }).optional().catch(undefined),
   car: z.object({ side: z.enum(['left', 'right']).optional().catch(undefined) }).optional().catch(undefined),
 });
