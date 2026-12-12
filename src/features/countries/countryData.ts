@@ -27,6 +27,9 @@ const detailResponse = countryResponse.extend({
   currencies: z.record(z.string(), z.unknown()).optional().catch(undefined),
   timezones: textList,
   independent: z.boolean().optional().catch(undefined),
+  borders: textList,
+  idd: z.object({ root: optionalText, suffixes: textList }).optional().catch(undefined),
+  car: z.object({ side: z.enum(['left', 'right']).optional().catch(undefined) }).optional().catch(undefined),
 });
 
 export interface CountrySummary {
@@ -52,6 +55,9 @@ export interface CountryDetails extends CountrySummary {
   currencies: Currency[];
   timeZones: string[];
   independent?: boolean;
+  borders?: string[];
+  callingCodes?: string[];
+  drivingSide?: 'left' | 'right';
 }
 
 const currencyResponse = z.object({ name: optionalText, symbol: optionalText });
@@ -93,5 +99,8 @@ export function parseCountryDetails(payload: unknown, countryId: string): Countr
     }),
     timeZones: country.timezones,
     independent: country.independent,
+    ...(country.borders !== undefined ? { borders: country.borders.filter((code) => /^[A-Z]{3}$/.test(code)) } : {}),
+    ...(country.idd?.root ? { callingCodes: country.idd.suffixes.map((suffix) => `${country.idd?.root ?? ''}${suffix}`) } : {}),
+    ...(country.car?.side ? { drivingSide: country.car.side } : {}),
   };
 }
