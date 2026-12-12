@@ -13,11 +13,14 @@ import { OfflineCountryStatus } from '../countries/OfflineCountryStatus';
 import { FavouriteHeart } from './FavouriteHeart';
 import { FavouriteStorageNotice } from './FavouriteStorageNotice';
 import { selectFavouriteCount, selectSavedCountries } from './favouritesSlice';
+import { selectTravelPlanning } from '../travelPlanning/travelPlanningSlice';
 
 export function FavouritesScreen({ navigation }: BottomTabScreenProps<AppTabs, 'Favourites'>) {
   const { colors, styles } = useStyles();
   const countries = useAppSelector(selectSavedCountries);
   const count = useAppSelector(selectFavouriteCount);
+  const planning = useAppSelector(selectTravelPlanning);
+  const regions = new Set(countries.map((country) => country.region).filter(Boolean)).size;
   const status = useAppSelector((state) => state.favourites.status);
   const connection = useAppSelector((state) => state.connectivity.status);
 
@@ -50,7 +53,7 @@ export function FavouritesScreen({ navigation }: BottomTabScreenProps<AppTabs, '
             {status === 'ready' && (
               <View style={styles.countBadge}>
                 <Text accessibilityLiveRegion="polite" style={styles.count}>
-                  {count} saved {count === 1 ? 'country' : 'countries'}
+                  {count} saved {count === 1 ? 'country' : 'countries'} · {regions} {regions === 1 ? 'region' : 'regions'} · {planning.status === 'ready' ? planning.visited.length : '…'} visited
                 </Text>
               </View>
             )}
